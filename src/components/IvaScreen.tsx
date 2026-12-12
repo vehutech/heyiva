@@ -170,28 +170,55 @@ export function IvaScreen({ userId, person, today, scripted, choices, defaultWor
   }
 
   const empty = turns.length === 0;
+  const latest = turns.at(-1);
+  // The centred moment: listening, or a question sent and no words back yet. The orb comes to the middle.
+  const centre = !empty && (mic.listening || (busy && !latest?.answer && !latest?.notice));
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col">
+      <div aria-hidden className="aurora">
+        <span className="aurora-blob" />
+        <span className="aurora-blob" />
+      </div>
       <Header
         person={person}
         today={today}
         scripted={scripted}
         workingIn={<WorkingIn choices={choices} value={workingIn} onChange={choose} businessBranchCount={businessBranchCount} />}
-        orb={empty ? undefined : <LiveOrb state={orb.state} size={56} />}
         voiceToggle={<VoiceToggle on={voice.on} onToggle={voice.toggle} />}
       />
       {!empty && (
-        <p role="status" className="sticky top-16 z-10 h-6 bg-canvas text-center text-caption text-tertiary">
-          {status}
-        </p>
+        <>
+          <div aria-hidden className="dock-fade pointer-events-none fixed inset-x-0 top-16 z-10 h-36" />
+          <div
+            className={`pointer-events-none fixed left-1/2 z-20 -translate-x-1/2 -translate-y-1/2 transition-all duration-700 ease-liquid ${
+              centre ? "top-1/2 scale-100" : "top-28 scale-50"
+            }`}
+          >
+            <LiveOrb state={orb.state} size={160} />
+          </div>
+          <p
+            role="status"
+            className={`pointer-events-none fixed inset-x-0 z-20 text-center transition-all duration-700 ease-liquid ${
+              centre ? "top-1/2 mt-28 text-small text-secondary" : "top-44 text-caption text-tertiary"
+            } ${status ? "opacity-100" : "opacity-0"}`}
+          >
+            {status}
+          </p>
+        </>
       )}
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4">
+      <main
+        className={`relative z-0 mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-4 transition-all duration-700 ease-liquid ${
+          empty ? "" : "pt-40"
+        } ${centre ? "opacity-40" : ""}`}
+      >
         {empty ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3">
-            <LiveOrb state={orb.state} size={160} />
-            <h1 className="font-display text-display">Hey Iva</h1>
-            <p className="text-center text-small text-secondary">Ask about your sales, stock, money or who owes you.</p>
-            {mic.supported && <p className="text-center text-caption text-tertiary">Press the mic and ask, or type.</p>}
+            <div className="materialize mb-4">
+              <LiveOrb state={orb.state} size={160} />
+            </div>
+            <h1 className="materialize font-display text-display">Hey Iva</h1>
+            <p className="materialize text-center text-small text-secondary">Ask about your sales, stock, money or who owes you.</p>
+            {mic.supported && <p className="materialize text-center text-caption text-tertiary">Press the mic and ask, or type.</p>}
             {scripted && (
               <span className="flex h-control-sm items-center rounded-full bg-raised px-3 text-caption text-secondary sm:hidden">
                 Scripted test mode

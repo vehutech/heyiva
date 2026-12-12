@@ -20,9 +20,9 @@ type Props = {
 export function ChatBar({ value, onChange, onSend, busy, mic, hint }: Props) {
   const sendable = !busy && canAsk(value);
   return (
-    <div className="sticky bottom-0 bg-canvas px-4 pb-4 pt-2">
+    <div className="sticky bottom-0 z-10 bg-linear-to-t from-canvas via-canvas/90 to-transparent px-4 pb-4 pt-6">
       <form
-        className="mx-auto flex max-w-3xl items-end gap-2 rounded-xl border border-line bg-surface p-2 focus-within:shadow-focus"
+        className="mx-auto flex max-w-3xl items-end gap-2 rounded-xl border border-line bg-surface/80 p-2 shadow-raised backdrop-blur-xl transition-shadow focus-within:shadow-focus"
         onSubmit={(e) => {
           e.preventDefault();
           if (sendable) onSend();
@@ -47,7 +47,7 @@ export function ChatBar({ value, onChange, onSend, busy, mic, hint }: Props) {
           type="submit"
           disabled={!sendable}
           aria-label="Send"
-          className="flex h-control-md w-control-md shrink-0 items-center justify-center rounded-full bg-brand text-on-brand hover:bg-brand-hover disabled:opacity-40"
+          className="flex h-control-md w-control-md shrink-0 items-center justify-center rounded-full bg-brand text-on-brand transition-colors hover:bg-brand-hover disabled:opacity-40"
         >
           <SendHorizontal aria-hidden size={20} />
         </button>

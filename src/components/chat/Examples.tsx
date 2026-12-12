@@ -10,14 +10,14 @@ const QUESTIONS = [
 /** Example questions (feature 02). A one-branch business does not get the branch question. */
 export function Examples({ onAsk, oneBranch, disabled }: { onAsk: (q: string) => void; oneBranch: boolean; disabled: boolean }) {
   return (
-    <ul className="flex max-w-2xl flex-wrap justify-center gap-2">
+    <ul className="materialize mt-4 flex max-w-2xl flex-wrap justify-center gap-2">
       {QUESTIONS.filter((q) => !(oneBranch && q.includes("branch"))).map((q) => (
         <li key={q}>
           <button
             type="button"
             onClick={() => onAsk(q)}
             disabled={disabled}
-            className="h-control-sm rounded-full bg-raised px-4 text-small text-secondary hover:text-primary disabled:opacity-60"
+            className="h-control-sm rounded-full border border-line/60 bg-raised/60 px-4 text-small text-secondary backdrop-blur transition-colors duration-300 hover:border-line hover:text-primary disabled:opacity-60"
           >
             {q}
           </button>

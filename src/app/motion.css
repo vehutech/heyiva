@@ -1,0 +1,30 @@
+/* src/app/motion.css: the room around the orb. Quiet on purpose: the orb is the only thing that moves on its own;
+   the background drifts so slowly it reads as light, not motion. Colours come only from assets/brand/tokens.css. */
+
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(110px);
+  opacity: 0.16;
+  animation: drift 60s ease-in-out infinite alternate;
+}
+.aurora-blob:nth-child(1) { width: 44vmax; height: 44vmax; left: -14vmax; top: -18vmax; background: var(--color-brand); }
+.aurora-blob:nth-child(2) { width: 38vmax; height: 38vmax; right: -16vmax; top: 20vh; background: var(--color-accent); animation-delay: -30s; }
+@keyframes drift { to { transform: translate(4vw, 5vh) scale(1.06); } }
+
+/* Fade band under the docked orb, so the thread scrolls away beneath it. */
+.dock-fade { background: linear-gradient(var(--color-canvas) 55%, transparent); }
+
+.materialize { animation: materialize 420ms var(--ease-liquid) both; }
+@keyframes materialize { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob { animation: none !important; }
+}

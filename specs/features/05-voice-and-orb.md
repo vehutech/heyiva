@@ -20,8 +20,10 @@ by LiveOrb and shape.ts.
 | `done` with `answered`, for 1.2 s, then `idle` | `done` |
 | A `refusal` event or any `notice` (error, cut_off, refused, too_many_steps): from then until the end of that answer, and 2 s after `done`, then `idle`. A refusal **wins over** later `text` events. | `refusing` |
 
-Sizes: 160 px above the empty thread; 56 px in the header once the thread has messages. It is a second `LiveOrb`
-in the header slot (a remount: the size jumps, the state keeps blending). Do not build a portal or overlay for it. The `chat` state (the orb as a pill) is for the film and is not used on the page.
+Sizes: 160 px above the empty thread. Once the thread has messages the orb is one fixed `LiveOrb` (160 px), never in
+the header: in the middle of the screen while Iva listens or works on a question (until her first word), the thread
+dimmed behind it; docked at half size, centred under the header, from her first word on. It glides between the two
+(700 ms, `ease-liquid`); the change from the empty state to the thread is a remount (the state keeps blending). The `chat` state (the orb as a pill) is for the film and is not used on the page.
 
 The orb has `aria-label` "Iva is <state>" and a visually hidden live region announces "Iva is thinking" and "Iva
 answered" for screen readers. With `prefers-reduced-motion`, LiveOrb holds still.

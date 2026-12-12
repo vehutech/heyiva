@@ -36,8 +36,8 @@ and the brand line, Inter for everything else, JetBrains Mono for figures in the
 
 ```
 ┌───────────────────────────────────────────────────────────┐
-│ [ivahi logo]  Adaeze Stores        Working in [All ▾]  ○  │  header: h-16, bg-surface, border-b
-│          Saturday, 12 December 2026  Adaeze Okafor · Owner │  ○ = small orb once the thread has messages
+│ [ivahi logo]  Adaeze Stores        Working in [All ▾]     │  header: h-16, glass (bg-surface/60, backdrop-blur)
+│          Saturday, 12 December 2026  Adaeze Okafor · Owner │
 ├───────────────────────────────────────────────────────────┤
 │                          ( orb 160 )                       │  empty state, centred
 │                           Hey Iva                          │
@@ -45,6 +45,7 @@ and the brand line, Inter for everything else, JetBrains Mono for figures in the
 │      [How much did we sell today?] [What is running low?]  │  chips wrap, max-w-2xl
 │                                                            │
 │  thread, max-w-3xl, centred; Iva left, person right        │
+│   ( orb, docked centre; in the middle while Iva works )   │
 │        Reading the Sales report   (status under the orb)   │
 ├───────────────────────────────────────────────────────────┤
 │  ( MIC )  [ Ask Iva about your business…            (➤) ]  │  chat bar: sticky bottom, max-w-3xl
@@ -76,7 +77,9 @@ Given in `assets/orb/` and specified in `specs/features/05-voice-and-orb.md`. It
 
 ## Motion
 
-- New messages rise in (`animate-rise`, 240 ms). Nothing else animates except the orb and the caret.
+- Less is more. New messages and the empty state rise in (`materialize`, 420 ms, `src/app/motion.css`). Nothing
+  else animates except the orb, its glide between centre and dock, the caret, and two faint aurora lights behind the
+  page that drift over 60 s. No rings, sparks, ripples, shimmer or spinning borders.
 - While text streams, a caret blinks at its end (`animate-caret`, 1 s, from tokens.css).
 - `prefers-reduced-motion`: the orb holds still and messages appear without rising (tokens.css handles the CSS).
 
@@ -90,7 +93,7 @@ Given in `assets/orb/` and specified in `specs/features/05-voice-and-orb.md`. It
 | Mic button label | Speak to Iva (listening: Stop listening) |
 | Voice toggle label | Iva speaks her answers (on) / Iva's voice is off (off) |
 | Hint under the subtitle | Press the mic and ask, or type. |
-| Status while a tool runs | Reading the <report label> (in the thin sticky line under the header; the orb has moved there by then) |
+| Status while a tool runs | Reading the <report label> (under the orb, in the middle or docked) |
 | Answer footer | From: <reports> (from the model) and the source chips |
 | Sign-in title | Who is using Iva? |
 | Sign-in note | Demo sign-in. Every business and figure here is made up. |

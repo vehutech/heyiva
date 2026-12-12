@@ -18,3 +18,6 @@ DevFest build; delete this file once hey-iva-devfest is produced.
   different keys, so a single `Record<string, Answers>` cast fails `tsc`. A note in `specs/testing.md` would help.
 - **process** CLAUDE.md says "say which task is next" but not whether to wait; the agent paused for permission after
   each task. For the live run, say "continue to the next task without asking unless blocked".
+- **t6** A return has no `customerId`; "refunds to their account" must be traced through `saleId` to the sale's
+  customer. accounting.md could say so. The seed has no `refund.method: "account"` return, so the answer key never
+  exercises that path: a wrong implementation would still pass.

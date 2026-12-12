@@ -3,8 +3,11 @@ import expected from "../specs/expected-answers.json";
 import { periods } from "@/lib/dates";
 import { factsFor } from "@/server/data/store";
 import type { Scope } from "@/server/scope";
+import { customerBalances } from "@/server/services/customers";
+import { moneyPosition } from "@/server/services/money";
 import { profitAndLoss } from "@/server/services/profit";
 import { salesSummary } from "@/server/services/sales";
+import { supplierBalances } from "@/server/services/suppliers";
 
 // Every case comes from looping over the answer key, so nothing is missed (specs/testing.md).
 const PERIODS = ["today", "thisMonth", "lastMonth"] as const;
@@ -45,6 +48,12 @@ describe.each(cases)("$name", ({ scope, answers }) => {
   });
 });
 
+describe.each(cases)("$name as of today", ({ scope, answers }) => {
+  it("money position", () => expect(moneyPosition(scope, expected.demoToday)).toEqual(answers.moneyToday));
+  it("customer balances", () => expect(customerBalances(scope, expected.demoToday)).toEqual(answers.customersToday));
+  it("supplier balances", () => expect(supplierBalances(scope, expected.demoToday)).toEqual(answers.suppliersToday));
+});
+
 describe("All branches is the sum of the branches", () => {
   it.each(PERIODS)("sales and profit %s", (k) => {
     const all = scopeOf("biz_adaeze", "all");
@@ -57,5 +66,16 @@ describe("All branches is the sum of the branches", () => {
     for (const f of ["netSales", "costOfGoodsSold", "grossProfit", "stockWrittenOff", "expenses", "netProfit"] as const) {
       expect(pl[f]).toBe(parts.reduce((t, x) => t + profitAndLoss(x, p[k])[f], 0));
     }
+  });
+
+  it("money, customers and suppliers", () => {
+    const all = scopeOf("biz_adaeze", "all");
+    const parts = all.branchIds.map((id) => scopeOf("biz_adaeze", id));
+    const total = (f: (s: Scope) => number) => parts.reduce((t, x) => t + f(x), 0);
+    const day = expected.demoToday;
+    const m = moneyPosition(all, day);
+    for (const f of ["cashInTill", "cashAtBank", "total"] as const) expect(m[f]).toBe(total((s) => moneyPosition(s, day)[f]));
+    expect(customerBalances(all, day).totalOwed).toBe(total((s) => customerBalances(s, day).totalOwed));
+    expect(supplierBalances(all, day).totalOwed).toBe(total((s) => supplierBalances(s, day).totalOwed));
   });
 });

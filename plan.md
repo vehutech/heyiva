@@ -24,7 +24,7 @@
 ## Milestone 1: Iva
 
 - [x] Define the tools, Zod inputs and runTool per feature 03
-- [ ] Write tests/tools.test.ts for every refusal and isolation case
+- [x] Write tests/tools.test.ts for every refusal and isolation case
 - [ ] Add the system prompt, context turn and plain-language errors per feature 02
 - [ ] Implement the streaming tool loop in src/server/iva/run.ts and the NDJSON route
 - [ ] Implement the scripted client and tests/conversation.test.ts per specs/testing.md

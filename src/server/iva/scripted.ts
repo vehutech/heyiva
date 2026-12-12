@@ -1,6 +1,6 @@
 import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
-import { demoBranchNames } from "../data/store";
+import { directory } from "../data/store";
 import type { IvaClient, StepMessage, StreamParams } from "./client";
 
 // The scripted model (decision 0007), following the scripts in specs/testing.md. It never invents a figure:
@@ -65,9 +65,9 @@ function answer(results: Result[], sentence: (r: Json[]) => string): string {
   return `${sentence(json)}${reports.length ? `\nFrom: ${reports.join(", ")}` : ""}`;
 }
 
-function script(question: string, business: string, today: string, steps: Result[][]): Step {
+function script(question: string, business: string, today: string, steps: Result[][], branchNames: string[]): Step {
   const q = normalize(question);
-  const named = demoBranchNames().find((b) => q.includes(b.toLowerCase()));
+  const named = branchNames.find((b) => q.includes(b.toLowerCase()));
   const branch = named ? { branch: named } : {};
   const todayPeriod = { from: today, to: today };
   const step = steps.length; // 0: first request
@@ -151,7 +151,8 @@ export function createScriptedClient({ delayMs = 0 }: { delayMs?: number } = {})
               await sleep(delayMs);
               const { question, after } = lastQuestion(params.messages);
               const { today, business } = contextOf(params.messages);
-              const step = script(question, business, today, resultsAfter(params.messages, after));
+              const branchNames = (await directory()).branches.map((b) => b.name); // every branch in the demo world
+              const step = script(question, business, today, resultsAfter(params.messages, after), branchNames);
               const usage = { input_tokens: 100, output_tokens: 20 };
               if ("calls" in step) {
                 const content: Block[] = step.calls.map((c, i) => ({

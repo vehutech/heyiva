@@ -1,4 +1,5 @@
 import "server-only";
+import type { Facts } from "../data/types";
 import type { Scope } from "../scope";
 import { dayOf, scoped, sum } from "./facts";
 
@@ -11,8 +12,8 @@ export type MoneyPosition = {
 };
 
 /** Money held in the scope's accounts at the end of a day (domain/accounting.md). */
-export function moneyPosition(scope: Scope, asOf: string): MoneyPosition {
-  const { facts, inScope } = scoped(scope);
+export function moneyPosition(facts: Facts, scope: Scope, asOf: string): MoneyPosition {
+  const { inScope } = scoped(facts, scope);
   const by = (at: string) => dayOf(at) <= asOf;
   const into = (id: string) => [
     ...facts.opening.money.filter((m) => m.accountId === id).map((m) => m.amount),

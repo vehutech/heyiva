@@ -35,3 +35,12 @@ DevFest build; delete this file once hey-iva-devfest is produced.
   `min-h-control-sm py-1`. The textarea's global focus ring doubles the chat bar border; put the ring on the bar.
 - **t21** Current Chromium has an unprefixed `window.SpeechRecognition` (headless it hears nothing). A browser test
   that fakes recognition must replace both `SpeechRecognition` and `webkitSpeechRecognition`.
+- **db** Postgres silently rounds a non-integer written to a `bigint` column (`12.5` becomes `13`). Exact kobo must be
+  enforced before the write (Zod `int()` on every money input, and `money()` rejects non-integers). Worth a slide:
+  the database is a guard, not the only guard.
+- **db** `pnpm db:load` reads `.env.local` itself (tsx `--env-file-if-exists`), so `env -u DATABASE_URL` does not stop
+  it: with a Neon URL in `.env.local` it loads the real database. Harmless here (idempotent, additive), but say so
+  on stage before running it.
+- **db** `return finish(...)` in an async function inside `try` does not catch a rejection; it must be
+  `return await finish(...)`. Found because the e2e server log printed an error while all tests passed: read the logs,
+  not just the tick marks.

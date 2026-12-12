@@ -1,23 +1,21 @@
 import { redirect } from "next/navigation";
 import { ROLE_LABELS, joinAnd } from "@/lib/people";
 import { currentPerson } from "@/server/current";
-import { demoUsers, factsFor } from "@/server/data/store";
+import { directory } from "@/server/data/store";
 import { SignInList } from "./SignInList";
 
 export const dynamic = "force-dynamic";
 
 export default async function SignInPage() {
   if (await currentPerson()) redirect("/");
-  const people = demoUsers().map((u) => {
-    const facts = factsFor(u.businessId);
-    return {
-      id: u.id,
-      name: u.name,
-      business: facts.business.name,
-      role: ROLE_LABELS[u.role],
-      places: joinAnd(facts.branches.filter((b) => u.branchIds.includes(b.id)).map((b) => b.name)),
-    };
-  });
+  const { businesses, branches, users } = await directory();
+  const people = users.map((u) => ({
+    id: u.id,
+    name: u.name,
+    business: businesses.find((b) => b.id === u.businessId)!.name,
+    role: ROLE_LABELS[u.role],
+    places: joinAnd(branches.filter((b) => u.branchIds.includes(b.id)).map((b) => b.name)),
+  }));
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-6 p-4">
       <div className="flex flex-col gap-2">

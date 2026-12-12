@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { demoUsers, factsFor } from "./data/store";
+import { directory } from "./data/store";
 import type { Person } from "./scope";
 
 export const SESSION_COOKIE = "iva_session";
@@ -21,25 +21,27 @@ export function signSession(userId: string, secret: string, now: number): string
   return `${payload}.${sign(payload, secret)}`;
 }
 
-/** The person behind a seed user id, or null when the id is unknown. */
-export function personFor(userId: string): Person | null {
-  const user = demoUsers().find((u) => u.id === userId);
-  if (!user) return null;
-  const facts = factsFor(user.businessId);
+/** The person behind a user id, from the records, or null when the id is unknown. */
+export async function personFor(userId: string): Promise<Person | null> {
+  const { businesses, branches, users } = await directory();
+  const user = users.find((u) => u.id === userId);
+  const business = businesses.find((b) => b.id === user?.businessId);
+  if (!user || !business) return null;
+  const own = branches.filter((b) => b.businessId === business.id);
   return {
     userId: user.id,
     name: user.name,
     role: user.role,
-    businessId: facts.business.id,
-    businessName: facts.business.name,
+    businessId: business.id,
+    businessName: business.name,
     // In the business's own order, so "Ikeja and Lekki" reads the same everywhere.
-    branches: facts.branches.filter((b) => user.branchIds.includes(b.id)).map((b) => ({ id: b.id, name: b.name })),
-    businessBranchCount: facts.branches.length,
+    branches: own.filter((b) => user.branchIds.includes(b.id)).map((b) => ({ id: b.id, name: b.name })),
+    businessBranchCount: own.length,
   };
 }
 
 /** A cookie that fails the signature, has expired, or names an unknown user is no session. */
-export function readSession(value: string | undefined, secret: string, now: number): Person | null {
+export async function readSession(value: string | undefined, secret: string, now: number): Promise<Person | null> {
   const parts = value?.split(".") ?? [];
   if (parts.length !== 3) return null;
   const [userId, expiry, signature] = parts;

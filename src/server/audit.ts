@@ -1,7 +1,7 @@
 import "server-only";
+import { db } from "./data/db";
 
 export type AuditEntry = {
-  at: string; // real clock time of the entry
   businessDate: string; // DEMO_TODAY
   userId: string;
   businessId: string;
@@ -11,17 +11,16 @@ export type AuditEntry = {
   outcome: string;
 };
 
-// ponytail: in-memory and capped (like drafts, decision 0002); a real store when audit must survive restarts.
-const MAX_ENTRIES = 1000;
-const entries: AuditEntry[] = [];
-
-/** Record who did what, in which business and scope, and the outcome: in memory and one JSON line in the server log. */
-export function audit(entry: Omit<AuditEntry, "at">): AuditEntry {
-  const full = { at: new Date().toISOString(), ...entry };
-  entries.push(full);
-  if (entries.length > MAX_ENTRIES) entries.shift();
-  console.log(JSON.stringify({ audit: full }));
-  return full;
+/** Record who did what, in which business and scope, and the outcome: a row in audit_log and one JSON line in the log. */
+export async function audit(entry: AuditEntry): Promise<void> {
+  console.log(JSON.stringify({ audit: { at: new Date().toISOString(), ...entry } }));
+  try {
+    await (await db()).query(
+      "INSERT INTO audit_log (business_date, user_id, business_id, action, scope, detail, outcome) VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)",
+      [entry.businessDate, entry.userId, entry.businessId, entry.action, entry.scope, JSON.stringify(entry.detail), entry.outcome],
+    );
+  } catch (cause) {
+    // The answer has already been given; losing the row must not lose the answer. The log line above keeps it.
+    console.error("The audit entry could not be written to the database", cause);
+  }
 }
-
-export const auditEntries = (): readonly AuditEntry[] => entries;

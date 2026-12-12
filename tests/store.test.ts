@@ -1,47 +1,91 @@
 import { describe, expect, it } from "vitest";
-import { factsFor } from "@/server/data/store";
-import type { Facts } from "@/server/data/types";
+import seedJson from "../data/seed.json";
+import { db } from "@/server/data/db";
+import { loadSeed } from "@/server/data/load";
+import { directory, factsFor } from "@/server/data/store";
+import type { Facts, Seed } from "@/server/data/types";
 
-const owned = (f: Facts) => [
-  ...f.branches, ...f.users, ...f.accounts, ...f.products, ...f.customers, ...f.suppliers, ...f.sales, ...f.returns,
-  ...f.customerPayments, ...f.purchases, ...f.supplierPayments, ...f.expenses, ...f.transfers, ...f.stockAdjustments,
-];
+const seed = seedJson as Seed;
 
-describe("factsFor", () => {
-  it("gives Adaeze Stores exactly its own facts", () => {
-    const f = factsFor("biz_adaeze");
-    expect(f.business.name).toBe("Adaeze Stores");
-    expect(f.branches.map((b) => b.name)).toEqual(["Ikeja", "Lekki"]);
-    expect([f.users.length, f.accounts.length, f.products.length, f.customers.length, f.suppliers.length]).toEqual([3, 4, 12, 4, 3]);
-    expect([f.sales.length, f.returns.length, f.customerPayments.length, f.purchases.length]).toEqual([424, 4, 22, 25]);
-    expect([f.supplierPayments.length, f.expenses.length, f.transfers.length, f.stockAdjustments.length]).toEqual([12, 28, 62, 2]);
-    expect(f.opening.date).toBe("2026-11-01");
-    const o = f.opening;
-    expect([o.stock.length, o.money.length, o.customerBalances.length, o.supplierBalances.length]).toEqual([24, 4, 2, 1]);
+/** What factsFor must return: the seed's own rows for one business, in the seed's order, nothing else. */
+function fromSeed(businessId: string): Facts {
+  const mine = <T extends { businessId: string }>(rows: T[]) => rows.filter((r) => r.businessId === businessId);
+  const branchIds = new Set(mine(seed.branches).map((b) => b.id));
+  const accountIds = new Set(mine(seed.accounts).map((a) => a.id));
+  return {
+    business: seed.businesses.find((b) => b.id === businessId)!,
+    branches: mine(seed.branches),
+    users: mine(seed.users),
+    accounts: mine(seed.accounts),
+    products: mine(seed.products),
+    customers: mine(seed.customers),
+    suppliers: mine(seed.suppliers),
+    opening: {
+      date: seed.opening.date,
+      stock: seed.opening.stock.filter((s) => branchIds.has(s.branchId)),
+      money: seed.opening.money.filter((m) => accountIds.has(m.accountId)),
+      customerBalances: seed.opening.customerBalances.filter((c) => branchIds.has(c.branchId)),
+      supplierBalances: seed.opening.supplierBalances.filter((s) => branchIds.has(s.branchId)),
+    },
+    sales: mine(seed.sales),
+    returns: mine(seed.returns),
+    customerPayments: mine(seed.customerPayments),
+    purchases: mine(seed.purchases),
+    supplierPayments: mine(seed.supplierPayments),
+    expenses: mine(seed.expenses),
+    transfers: mine(seed.transfers),
+    stockAdjustments: mine(seed.stockAdjustments),
+  };
+}
+
+describe("the records in Postgres", () => {
+  it.each(["biz_adaeze", "biz_bola"])("factsFor(%s) is exactly that business's seed rows, in order", async (id) => {
+    expect(await factsFor(id)).toEqual(fromSeed(id));
   });
 
-  it("gives Bola Stores exactly its own facts", () => {
-    const f = factsFor("biz_bola");
-    expect(f.branches.map((b) => b.name)).toEqual(["Yaba"]);
-    expect([f.users.length, f.accounts.length, f.products.length, f.sales.length, f.purchases.length]).toEqual([1, 2, 2, 3, 0]);
-    const o = f.opening;
-    expect([o.stock.length, o.money.length, o.customerBalances.length, o.supplierBalances.length]).toEqual([2, 2, 0, 0]);
+  it("counts, to be sure the comparison above is not of two empty lists", async () => {
+    const f = await factsFor("biz_adaeze");
+    expect([f.sales.length, f.purchases.length, f.transfers.length, f.opening.stock.length]).toEqual([424, 25, 62, 24]);
+    expect(f.sales.filter((s) => s.status === "voided").every((s) => typeof s.voidedAt === "string")).toBe(true);
+    expect(f.sales.filter((s) => s.status === "completed").some((s) => "voidedAt" in s)).toBe(false);
+    const b = await factsFor("biz_bola");
+    expect([b.branches.map((x) => x.name), b.sales.length, b.purchases.length]).toEqual([["Yaba"], 3, 0]);
   });
 
-  it("never mixes two businesses", () => {
-    for (const id of ["biz_adaeze", "biz_bola"]) {
-      const f = factsFor(id);
-      expect(owned(f).filter((x) => x.businessId !== id)).toEqual([]);
-      const branchIds = new Set(f.branches.map((b) => b.id));
-      const accountIds = new Set(f.accounts.map((a) => a.id));
-      const productIds = new Set(f.products.map((p) => p.id));
-      expect(f.opening.stock.every((s) => branchIds.has(s.branchId) && productIds.has(s.productId))).toBe(true);
-      expect(f.opening.money.every((m) => accountIds.has(m.accountId))).toBe(true);
-      expect(f.sales.every((s) => branchIds.has(s.branchId) && s.lines.every((l) => productIds.has(l.productId)))).toBe(true);
-    }
+  it("refuses an unknown business in plain words", async () => {
+    await expect(factsFor("biz_other")).rejects.toThrow('No business with id "biz_other" in the records. Sign in again.');
   });
 
-  it("refuses an unknown business in plain words", () => {
-    expect(() => factsFor("biz_other")).toThrow('No business with id "biz_other" in the demo data. Sign in again.');
+  it("directory lists every business, branch and user", async () => {
+    const d = await directory();
+    expect(d.businesses.map((b) => b.name)).toEqual(["Adaeze Stores", "Bola Stores"]);
+    expect(d.branches.map((b) => b.name)).toEqual(["Ikeja", "Lekki", "Yaba"]);
+    expect(d.users.map((u) => [u.name, u.branchIds])).toEqual([
+      ["Adaeze Okafor", ["br_ikeja", "br_lekki"]], ["Tunde Bakare", ["br_lekki"]], ["Chiamaka Eze", ["br_ikeja"]], ["Bola Adeyemi", ["br_yaba"]],
+    ]);
+  });
+});
+
+describe("the database guards the books", () => {
+  it("loading the seed again changes nothing and reports every row present", async () => {
+    const report = await loadSeed(await db(), seed);
+    expect(report.find((r) => r.table === "sales")).toEqual({ table: "sales", expected: 427, found: 427 });
+    expect(report.every((r) => r.found === r.expected)).toBe(true);
+    expect((await factsFor("biz_adaeze")).sales.length).toBe(424);
+  });
+
+  it("refuses a fact that mixes two businesses", async () => {
+    // A Bola Stores sale at Adaeze Stores' Ikeja branch: the composite foreign key rejects it.
+    await expect(
+      (await db()).query(
+        "INSERT INTO sales (id, number, business_id, branch_id, at, customer_id, cashier_id, status) VALUES ('sal_x', 'X-1', 'biz_bola', 'br_ikeja', now(), NULL, 'usr_bola', 'completed')",
+      ),
+    ).rejects.toThrow(/foreign key/);
+  });
+
+  it("refuses a voided sale without the time it was voided", async () => {
+    await expect(
+      (await db()).query("UPDATE sales SET status = 'voided' WHERE id = (SELECT id FROM sales WHERE status = 'completed' LIMIT 1)"),
+    ).rejects.toThrow(/check constraint/);
   });
 });

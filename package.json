@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "seed": "tsx tools/generate-seed.ts"
+    "seed": "tsx tools/generate-seed.ts",
+    "db:load": "tsx --env-file-if-exists=.env.local tools/load-seed.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "0.133.0",

@@ -39,10 +39,10 @@
 
 ## Milestone 1: Records in Neon Postgres (decision 0009)
 
-- [ ] Add db/schema.sql, the database client (Neon or PGlite), the loader and tools/load-seed.ts with verified counts
-- [ ] Read facts, users and branches from Postgres in store.ts (one query per call) and make services, tools and the loop async
-- [ ] Write the audit log to Postgres and run every test (Vitest and Playwright) against PGlite
-- [ ] Create the Neon database, run pnpm db:load, and verify the rows by query
+- [x] Add db/schema.sql, the database client (Neon or PGlite), the loader and tools/load-seed.ts with verified counts
+- [x] Read facts, users and branches from Postgres in store.ts (one query per call) and make services, tools and the loop async
+- [x] Write the audit log to Postgres and run every test (Vitest and Playwright) against PGlite
+- [x] Create the Neon database, run pnpm db:load, and verify the rows by query
 
 ## Milestone 1: Ship
 

@@ -1,5 +1,6 @@
 import "server-only";
 import type { Product } from "../data/types";
+import type { Facts } from "../data/types";
 import type { Scope } from "../scope";
 import { dayOf, scoped, sum } from "./facts";
 
@@ -17,8 +18,8 @@ export type StockRow = {
 export type StockLevels = { products: StockRow[]; lowCount: number; low: string[]; unitsInStock: number; valueAtCost: number };
 
 /** Stock on hand in the scope as of today, per product of the business (domain/accounting.md, domain/inventory.md). */
-export function stockLevels(scope: Scope, today: string): StockLevels {
-  const { facts, branches } = scoped(scope);
+export function stockLevels(facts: Facts, scope: Scope, today: string): StockLevels {
+  const { branches } = scoped(facts, scope);
   const by = (at: string) => dayOf(at) <= today;
   const at = (branchId: string, productId: string) =>
     sum([

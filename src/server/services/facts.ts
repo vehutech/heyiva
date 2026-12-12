@@ -1,6 +1,5 @@
 import "server-only";
 import type { Period } from "@/lib/dates";
-import { factsFor } from "../data/store";
 import type { Branch, Facts, Product, Sale } from "../data/types";
 import type { Scope } from "../scope";
 
@@ -10,9 +9,14 @@ export const inPeriod = (at: string, p: Period) => dayOf(at) >= p.from && dayOf(
 export const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 export const saleTotal = (s: Sale) => sum(s.lines.map((l) => l.quantity * l.unitPrice));
 
-/** The scope's business facts, the scope's branches (seed order), and product lookup. */
-export function scoped(scope: Scope) {
-  const facts: Facts = factsFor(scope.businessId);
+/**
+ * The scope's branches (seed order) and product lookup over facts read once per tool call (store.factsFor).
+ * The facts must be the scope's own business: anything else is a bug, and nothing is computed.
+ */
+export function scoped(facts: Facts, scope: Scope) {
+  if (facts.business.id !== scope.businessId) {
+    throw new Error(`These records belong to ${facts.business.name}, not the business being asked about. Nothing was read.`);
+  }
   const branches: Branch[] = facts.branches.filter((b) => scope.branchIds.includes(b.id));
   if (branches.length !== scope.branchIds.length) {
     throw new Error(`Scope names a branch that is not in ${facts.business.name}. Sign in again.`);

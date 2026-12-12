@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { IvaEvent } from "@/lib/events";
-import { auditEntries } from "@/server/audit";
+import { db } from "@/server/data/db";
 import { NOTICES } from "@/server/iva/errors";
 import { SYSTEM_PROMPT } from "@/server/iva/prompt";
 import { verifySpeech } from "@/server/iva/speech";
@@ -11,10 +11,18 @@ import { personFor } from "@/server/session";
 vi.spyOn(console, "log").mockImplementation(() => undefined); // audit lines
 
 const TODAY = "2026-12-12";
+
+/** The newest row of the audit_log table. */
+async function lastAudit() {
+  const [row] = await (await db()).query<{ user_id: string; action: string; outcome: string; scope: string; business_date: unknown; detail: { question: string; tools: string[] } }>(
+    "SELECT user_id, action, outcome, scope, business_date, detail FROM audit_log ORDER BY id DESC LIMIT 1",
+  );
+  return row;
+}
 const SECRET = "s".repeat(32);
 
 async function ask(userId: string, question: string, opts: { workingIn?: string; history?: Exchange[]; client?: ReturnType<typeof createScriptedClient> | null } = {}) {
-  const person = personFor(userId)!;
+  const person = (await personFor(userId))!;
   const client = opts.client === undefined ? createScriptedClient() : opts.client;
   const events: IvaEvent[] = [];
   const status = await run({
@@ -41,6 +49,7 @@ describe("the loop with a scripted model", () => {
     expect(r.events.find((e) => e.type === "tool")).toEqual({ type: "tool", name: "get_sales_summary", label: "Sales report" });
     expect(r.events.find((e) => e.type === "sources")).toEqual({ type: "sources", sources: [{ label: "Sales report", covers: "All branches (Ikeja and Lekki), 2026-12-12" }] });
     expect(r.text).toBe("Net sales for All branches (Ikeja and Lekki), 2026-12-12: ₦1,248,500.\nFrom: Sales report");
+    expect(await lastAudit()).toMatchObject({ user_id: "usr_adaeze", outcome: "answered", detail: { tools: ["get_sales_summary"] } });
   });
 
   it("two-tools: all results of one step go back in one message, in order", async () => {
@@ -118,7 +127,7 @@ describe("the loop with a scripted model", () => {
       { type: "sources", sources: [] },
       { type: "done", status: "error" },
     ]);
-    expect(auditEntries().at(-1)).toMatchObject({ userId: "usr_adaeze", action: "question", outcome: "error" });
+    expect(await lastAudit()).toMatchObject({ user_id: "usr_adaeze", action: "question", outcome: "error", scope: "all", detail: { question: "How much did we sell today?", tools: [] } });
   });
 });
 
@@ -184,7 +193,7 @@ describe("the request", () => {
 describe("the browser can leave", () => {
   it("stops sending and makes no further request; audit says abandoned", async () => {
     const client = createScriptedClient();
-    const person = personFor("usr_adaeze")!;
+    const person = (await personFor("usr_adaeze"))!;
     const controller = new AbortController();
     const events: IvaEvent[] = [];
     await run({
@@ -196,20 +205,34 @@ describe("the browser can leave", () => {
     });
     expect(events.map((e) => e.type)).toEqual(["state", "tool"]);
     expect(client.requests.length).toBe(1);
-    expect(auditEntries().at(-1)!.outcome).toBe("abandoned");
+    expect((await lastAudit()).outcome).toBe("abandoned");
+  });
+
+  it("leaving during the final events is still caught and audited as abandoned", async () => {
+    const client = createScriptedClient();
+    await expect(
+      run({
+        client, person: (await personFor("usr_adaeze"))!, workingIn: "all", question: "How much did we sell today?", history: [], today: TODAY,
+        signal: new AbortController().signal, speechSecret: SECRET,
+        send: (e) => {
+          if (e.type === "sources") throw new Error("stream closed");
+        },
+      }),
+    ).resolves.toBe("error");
+    expect((await lastAudit()).outcome).toBe("abandoned");
   });
 
   it("a send that throws is the browser leaving, not a model failure", async () => {
     const client = createScriptedClient();
     let sent = 0;
     await run({
-      client, person: personFor("usr_adaeze")!, workingIn: "all", question: "How much did we sell today?", history: [], today: TODAY,
+      client, person: (await personFor("usr_adaeze"))!, workingIn: "all", question: "How much did we sell today?", history: [], today: TODAY,
       signal: new AbortController().signal, speechSecret: SECRET,
       send: () => {
         if (++sent > 1) throw new Error("stream closed");
       },
     });
     expect(client.requests.length).toBe(1); // made before the second event; nothing after it
-    expect(auditEntries().at(-1)!.outcome).toBe("abandoned");
+    expect((await lastAudit()).outcome).toBe("abandoned");
   });
 });

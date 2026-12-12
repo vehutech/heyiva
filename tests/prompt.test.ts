@@ -14,16 +14,16 @@ describe("system prompt", () => {
 });
 
 describe("context turn", () => {
-  it("Adaeze, working in All branches", () => {
-    expect(contextTurn(personFor("usr_adaeze")!, "all", "2026-12-12")).toBe(
+  it("Adaeze, working in All branches", async () => {
+    expect(contextTurn((await personFor("usr_adaeze"))!, "all", "2026-12-12")).toBe(
       "Today is 2026-12-12 (Saturday), Africa/Lagos.\nYou are speaking with Adaeze Okafor (owner) of Adaeze Stores.\nTheir branches: Ikeja, Lekki. They are working in: All branches.",
     );
   });
-  it("Tunde, one branch of two", () => {
-    expect(contextTurn(personFor("usr_tunde")!, "Lekki", "2026-12-12").split("\n")[2]).toBe("Their branches: Lekki. They are working in: Lekki.");
+  it("Tunde, one branch of two", async () => {
+    expect(contextTurn((await personFor("usr_tunde"))!, "Lekki", "2026-12-12").split("\n")[2]).toBe("Their branches: Lekki. They are working in: Lekki.");
   });
-  it("Bola, a one-shop business", () => {
-    expect(contextTurn(personFor("usr_bola")!, "Yaba", "2026-11-01")).toBe(
+  it("Bola, a one-shop business", async () => {
+    expect(contextTurn((await personFor("usr_bola"))!, "Yaba", "2026-11-01")).toBe(
       "Today is 2026-11-01 (Sunday), Africa/Lagos.\nYou are speaking with Bola Adeyemi (owner) of Bola Stores.\nTheir business has one shop.",
     );
   });

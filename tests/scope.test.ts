@@ -1,12 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { can, otherBusinessRefusal, reportRefusal } from "@/server/permissions";
-import { resolveScope, workingInChoices } from "@/server/scope";
+import { type Person, resolveScope, workingInChoices } from "@/server/scope";
 import { personFor } from "@/server/session";
 
-const adaeze = personFor("usr_adaeze")!;
-const tunde = personFor("usr_tunde")!;
-const chiamaka = personFor("usr_chiamaka")!;
-const bola = personFor("usr_bola")!;
+let adaeze: Person, tunde: Person, chiamaka: Person, bola: Person;
+beforeAll(async () => {
+  [adaeze, tunde, chiamaka, bola] = (await Promise.all(["usr_adaeze", "usr_tunde", "usr_chiamaka", "usr_bola"].map(personFor))) as Person[];
+});
 
 describe("resolveScope (feature 01)", () => {
   it("refuses branches that are not theirs, word for word", () => {

@@ -1,5 +1,6 @@
 import "server-only";
 import type { Period } from "@/lib/dates";
+import type { Facts } from "../data/types";
 import type { Scope } from "../scope";
 import { branchScopes, inPeriod, saleTotal, scoped, sum } from "./facts";
 
@@ -15,8 +16,8 @@ export type SalesFigures = {
 };
 export type SalesSummary = SalesFigures & { perBranch?: ({ branch: string } & SalesFigures)[] };
 
-function figures(scope: Scope, period: Period): SalesFigures {
-  const { facts, inScope } = scoped(scope);
+function figures(facts: Facts, scope: Scope, period: Period): SalesFigures {
+  const { inScope } = scoped(facts, scope);
   const sales = facts.sales.filter((s) => inScope(s) && inPeriod(s.at, period));
   const completed = sales.filter((s) => s.status === "completed");
   const returns = facts.returns.filter((r) => inScope(r) && inPeriod(r.at, period));
@@ -36,7 +37,7 @@ function figures(scope: Scope, period: Period): SalesFigures {
 }
 
 /** Sales summary for a scope and period (domain/accounting.md). */
-export function salesSummary(scope: Scope, period: Period): SalesSummary {
-  const per = branchScopes(scope, scoped(scope).branches);
-  return { ...figures(scope, period), ...(per && { perBranch: per.map((b) => ({ branch: b.branch, ...figures(b.scope, period) })) }) };
+export function salesSummary(facts: Facts, scope: Scope, period: Period): SalesSummary {
+  const per = branchScopes(scope, scoped(facts, scope).branches);
+  return { ...figures(facts, scope, period), ...(per && { perBranch: per.map((b) => ({ branch: b.branch, ...figures(facts, b.scope, period) })) }) };
 }

@@ -24,6 +24,7 @@ export default defineConfig({
       IVA_MODEL: "scripted",
       SESSION_SECRET: "test-secret-for-playwright-only-0123456789",
       DEMO_TODAY: "2026-12-12",
+      DATABASE_URL: "pglite", // a fresh in-memory Postgres loaded from data/seed.json (decision 0009)
     },
   },
 });

@@ -5,6 +5,7 @@ import type { IvaEvent } from "@/lib/events";
 import { ivaClient } from "@/server/iva/model";
 import { run } from "@/server/iva/run";
 import { branchRefusal, workingInChoices } from "@/server/scope";
+import { recordsError } from "@/server/data/db";
 import { SECRET_MISSING, SESSION_COOKIE, readSession, sessionSecret } from "@/server/session";
 
 const error = (status: number, text: string) => Response.json({ error: text }, { status });
@@ -22,7 +23,12 @@ const Body = z
 export async function POST(request: NextRequest) {
   const secret = sessionSecret();
   if (!secret) return error(500, SECRET_MISSING);
-  const person = readSession(request.cookies.get(SESSION_COOKIE)?.value, secret, Date.now());
+  let person;
+  try {
+    person = await readSession(request.cookies.get(SESSION_COOKIE)?.value, secret, Date.now());
+  } catch (cause) {
+    return error(503, recordsError(cause));
+  }
   if (!person) return error(401, "Sign in to ask Iva a question.");
   const body = Body.safeParse(await request.json().catch(() => null));
   if (!body.success) return error(400, QUESTION_ERROR);

@@ -1,4 +1,5 @@
 import "server-only";
+import type { Facts } from "../data/types";
 import type { Scope } from "../scope";
 import { dayOf, saleTotal, scoped, sum } from "./facts";
 
@@ -10,8 +11,8 @@ export type CustomerBalances = {
 };
 
 /** What customers owe across the scope's branches at the end of a day, largest first (domain/accounting.md). */
-export function customerBalances(scope: Scope, asOf: string): CustomerBalances {
-  const { facts, inScope } = scoped(scope);
+export function customerBalances(facts: Facts, scope: Scope, asOf: string): CustomerBalances {
+  const { inScope } = scoped(facts, scope);
   const here = <T extends { branchId: string; customerId: string | null; at: string }>(rows: readonly T[], id: string) =>
     rows.filter((r) => r.customerId === id && inScope(r) && dayOf(r.at) <= asOf);
   // Returns name a sale, not a customer: a refund to account belongs to that sale's customer.

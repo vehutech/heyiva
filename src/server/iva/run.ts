@@ -61,13 +61,13 @@ export async function run(input: RunInput): Promise<Status> {
       throw new Abandoned();
     }
   };
-  const finish = (status: Status, notice?: { kind: NoticeKind; text: string }): Status => {
+  const finish = async (status: Status, notice?: { kind: NoticeKind; text: string }): Promise<Status> => {
     if (notice) send({ type: "notice", ...notice });
     send({ type: "sources", sources: [...sources.values()] });
     const said = status === "answered" || status === "refused" ? spokenText(answer) : "";
     if (said) send({ type: "speech", text: said, signature: signSpeech(person.userId, said, input.speechSecret) });
     send({ type: "done", status });
-    record(status);
+    await record(status);
     return status;
   };
   const record = (outcome: Status | "abandoned") =>
@@ -83,7 +83,7 @@ export async function run(input: RunInput): Promise<Status> {
 
   try {
     send({ type: "state", state: "thinking" });
-    if (!client) return finish("error", { kind: "error", text: NOTICES.noKey });
+    if (!client) return await finish("error", { kind: "error", text: NOTICES.noKey });
 
     const messages = buildMessages(input.history, contextTurn(person, workingIn, today), input.question);
     // An object, because the text listener changes it between awaits (TypeScript would narrow a plain let).
@@ -125,7 +125,7 @@ export async function run(input: RunInput): Promise<Status> {
           // Malformed streamed tool JSON is not an APIError: re-issue the step, but never after text reached the browser.
           if (!(error instanceof Anthropic.APIError) && !stepText && attempt < MAX_REISSUES) continue;
           console.error("Iva could not finish a step", error);
-          return finish("error", { kind: "error", text: errorNotice(error) });
+          return await finish("error", { kind: "error", text: errorNotice(error) });
         }
       }
       tokens.input += message.usage.input_tokens;
@@ -133,20 +133,20 @@ export async function run(input: RunInput): Promise<Status> {
 
       switch (message.stop_reason) {
         case "refusal":
-          return finish("refused", { kind: "refused", text: NOTICES.refused });
+          return await finish("refused", { kind: "refused", text: NOTICES.refused });
         case "max_tokens":
-          return finish("cut_off", { kind: "cut_off", text: NOTICES.cutOff });
+          return await finish("cut_off", { kind: "cut_off", text: NOTICES.cutOff });
         case "end_turn":
         case "stop_sequence":
-          return finish("answered");
+          return await finish("answered");
         case "tool_use":
           break;
         default:
           console.error("Iva got an unexpected stop_reason", message.stop_reason);
-          return finish("error", { kind: "error", text: NOTICES.other });
+          return await finish("error", { kind: "error", text: NOTICES.other });
       }
 
-      if (step === MAX_STEPS) return finish("too_many_steps", { kind: "too_many_steps", text: NOTICES.tooManySteps });
+      if (step === MAX_STEPS) return await finish("too_many_steps", { kind: "too_many_steps", text: NOTICES.tooManySteps });
       if (orb.phase === "responding") {
         orb.phase = "thinking";
         send({ type: "state", state: "thinking" });
@@ -157,17 +157,23 @@ export async function run(input: RunInput): Promise<Status> {
         const label = reportLabel(block.name);
         tools.push(block.name);
         if (label) send({ type: "tool", name: block.name as Extract<IvaEvent, { type: "tool" }>["name"], label });
-        const outcome = runTool(person, workingIn, block.name, block.input, today);
+        let outcome;
+        try {
+          outcome = await runTool(person, workingIn, block.name, block.input, today);
+        } catch (cause) {
+          console.error("A tool could not read the records", cause);
+          return await finish("error", { kind: "error", text: NOTICES.other });
+        }
         if (outcome.refusal) send({ type: "refusal", text: outcome.refusal });
         if (outcome.source) sources.set(`${outcome.source.label}|${outcome.source.covers}`, outcome.source);
         results.push({ type: "tool_result", tool_use_id: block.id, content: outcome.content, ...(outcome.isError && { is_error: true }) });
       }
       messages.push({ role: "assistant", content: message.content }, { role: "user", content: results });
     }
-    return finish("too_many_steps", { kind: "too_many_steps", text: NOTICES.tooManySteps });
+    return await finish("too_many_steps", { kind: "too_many_steps", text: NOTICES.tooManySteps });
   } catch (error) {
     if (!(error instanceof Abandoned)) throw error;
-    record("abandoned");
+    await record("abandoned");
     return "error";
   }
 }

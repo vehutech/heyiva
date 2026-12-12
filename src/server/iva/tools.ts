@@ -4,7 +4,8 @@ import { z } from "zod";
 import { demoToday, isRealDay, type Period } from "@/lib/dates";
 import type { Source, ToolName } from "@/lib/events";
 import { money } from "@/lib/money";
-import { factsFor, recordsStart } from "../data/store";
+import { factsFor } from "../data/store";
+import type { Facts } from "../data/types";
 import { can, reportRefusal, type Permission } from "../permissions";
 import { resolveScope, type Person, type Scope } from "../scope";
 import { customerBalances } from "../services/customers";
@@ -130,9 +131,8 @@ const stockRowView = (r: StockRow) => ({
   ...(r.byBranch && { byBranch: r.byBranch }),
 });
 
-function rangeRefusal(periods: Period[], today: string): string | null {
+function rangeRefusal(periods: Period[], today: string, start: string): string | null {
   if (periods.some((p) => p.from > p.to)) return "The first day must be on or before the last day.";
-  const start = recordsStart();
   if (periods.some((p) => p.from < start || p.to > today)) {
     return `The records cover ${start} to ${today}. Ask about a day in that range.`;
   }
@@ -143,40 +143,41 @@ function issuesText(error: z.ZodError): string {
   return `Invalid input: ${error.issues.map((i) => (i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message)).join("; ")}`;
 }
 
-type Guarded<T> = { args: T; scope: Scope; report: string } | { outcome: ToolOutcome };
+type Guarded<T> = { args: T; scope: Scope; report: string; facts: Facts } | { outcome: ToolOutcome };
 
-/** Zod → branch → permission → records range, in that order (feature 03). */
-function guard<T extends { branch?: string }>(
+/** Zod → branch → permission → records range, in that order (feature 03). Reads the business's facts once. */
+async function guard<T extends { branch?: string }>(
   tool: MilestoneOneTool,
   schema: z.ZodType<T, z.ZodTypeDef, unknown>,
   input: unknown,
   ctx: { person: Person; workingIn: string; today: string },
   periodsOf: (args: T) => Period[] = () => [],
-): Guarded<T> {
+): Promise<Guarded<T>> {
   const parsed = schema.safeParse(input);
   if (!parsed.success) return { outcome: failed(issuesText(parsed.error)) };
   const scope = resolveScope(ctx.person, parsed.data.branch, ctx.workingIn);
   if ("refusal" in scope) return { outcome: refused(scope.refusal) };
   const { label: report, permission } = REPORTS[tool];
   if (!can(ctx.person.role, permission)) return { outcome: refused(reportRefusal(report)) };
-  const outOfRange = rangeRefusal(periodsOf(parsed.data), ctx.today);
+  const facts = await factsFor(ctx.person.businessId); // the session's business, never the model's
+  const outOfRange = rangeRefusal(periodsOf(parsed.data), ctx.today, facts.opening.date);
   if (outOfRange) return { outcome: refused(outOfRange) };
-  return { args: parsed.data, scope, report };
+  return { args: parsed.data, scope, report, facts };
 }
 
 /**
  * Run one tool call for a signed-in person (feature 03). The business comes from `person` (the session) only.
  */
-export function runTool(person: Person, workingIn: string, name: string, input: unknown, today: string = demoToday()): ToolOutcome {
+export async function runTool(person: Person, workingIn: string, name: string, input: unknown, today: string = demoToday()): Promise<ToolOutcome> {
   if (!(name in INPUTS)) return failed(`Unknown tool ${name}.`);
   const ctx = { person, workingIn, today };
   const tool = name as MilestoneOneTool;
 
   switch (tool) {
     case "get_sales_summary": {
-      const g = guard(tool, INPUTS[tool], input, ctx, (a) => [a]);
+      const g = await guard(tool, INPUTS[tool], input, ctx, (a) => [a]);
       if ("outcome" in g) return g.outcome;
-      const s = salesSummary(g.scope, g.args);
+      const s = salesSummary(g.facts, g.scope, g.args);
       return ok({
         report: g.report,
         covers: periodCovers(g.scope, g.args),
@@ -185,9 +186,9 @@ export function runTool(person: Person, workingIn: string, name: string, input: 
       });
     }
     case "get_profit_and_loss": {
-      const g = guard(tool, INPUTS[tool], input, ctx, (a) => [a]);
+      const g = await guard(tool, INPUTS[tool], input, ctx, (a) => [a]);
       if ("outcome" in g) return g.outcome;
-      const p = profitAndLoss(g.scope, g.args);
+      const p = profitAndLoss(g.facts, g.scope, g.args);
       return ok({
         report: g.report,
         covers: periodCovers(g.scope, g.args),
@@ -203,10 +204,10 @@ export function runTool(person: Person, workingIn: string, name: string, input: 
       });
     }
     case "get_money_position": {
-      const g = guard(tool, INPUTS[tool], input, ctx);
+      const g = await guard(tool, INPUTS[tool], input, ctx);
       if ("outcome" in g) return g.outcome;
-      const m = moneyPosition(g.scope, today);
-      const s = supplierBalances(g.scope, today);
+      const m = moneyPosition(g.facts, g.scope, today);
+      const s = supplierBalances(g.facts, g.scope, today);
       return ok({
         report: g.report,
         covers: `${g.scope.label}, end of ${today}`,
@@ -218,9 +219,9 @@ export function runTool(person: Person, workingIn: string, name: string, input: 
       });
     }
     case "get_customer_balances": {
-      const g = guard(tool, INPUTS[tool], input, ctx);
+      const g = await guard(tool, INPUTS[tool], input, ctx);
       if ("outcome" in g) return g.outcome;
-      const c = customerBalances(g.scope, today);
+      const c = customerBalances(g.facts, g.scope, today);
       return ok({
         report: g.report,
         covers: `${g.scope.label}, end of ${today}`,
@@ -230,11 +231,11 @@ export function runTool(person: Person, workingIn: string, name: string, input: 
       });
     }
     case "get_stock_levels": {
-      const g = guard(tool, INPUTS[tool], input, ctx);
+      const g = await guard(tool, INPUTS[tool], input, ctx);
       if ("outcome" in g) return g.outcome;
       const { report } = g;
       const covers = `${g.scope.label}, now`;
-      const levels = stockLevels(g.scope, today);
+      const levels = stockLevels(g.facts, g.scope, today);
       if (g.args.product === undefined) {
         return ok({
           report,
@@ -245,7 +246,7 @@ export function runTool(person: Person, workingIn: string, name: string, input: 
           products: levels.products.map(stockRowView),
         });
       }
-      const match = matchProducts(g.args.product, factsFor(g.scope.businessId).products);
+      const match = matchProducts(g.args.product, g.facts.products);
       if (match.kind === "several") {
         return ok({ report, covers, candidates: match.products.map((p) => p.name), question: "Which one do you mean?" }, false);
       }
@@ -261,15 +262,15 @@ export function runTool(person: Person, workingIn: string, name: string, input: 
       });
     }
     case "get_expenses": {
-      const g = guard(tool, INPUTS[tool], input, ctx, (a) => [a]);
+      const g = await guard(tool, INPUTS[tool], input, ctx, (a) => [a]);
       if ("outcome" in g) return g.outcome;
-      return ok(expensesView(g.report, periodCovers(g.scope, g.args), expenses(g.scope, g.args)));
+      return ok(expensesView(g.report, periodCovers(g.scope, g.args), expenses(g.facts, g.scope, g.args)));
     }
     case "compare_expenses": {
-      const g = guard(tool, INPUTS[tool], input, ctx, (a) => [a.current, a.previous]);
+      const g = await guard(tool, INPUTS[tool], input, ctx, (a) => [a.current, a.previous]);
       if ("outcome" in g) return g.outcome;
       const { current, previous } = g.args;
-      const c = compareExpenses(g.scope, current, previous);
+      const c = compareExpenses(g.facts, g.scope, current, previous);
       const span = (p: Period) => `${p.from} to ${p.to}`;
       return ok({
         report: g.report,

@@ -1,4 +1,5 @@
 import "server-only";
+import type { Facts } from "../data/types";
 import type { Scope } from "../scope";
 import { dayOf, scoped, sum } from "./facts";
 
@@ -9,8 +10,8 @@ export type SupplierBalances = {
 };
 
 /** What the business owes its suppliers across the scope's branches at the end of a day (domain/accounting.md). */
-export function supplierBalances(scope: Scope, asOf: string): SupplierBalances {
-  const { facts, inScope } = scoped(scope);
+export function supplierBalances(facts: Facts, scope: Scope, asOf: string): SupplierBalances {
+  const { inScope } = scoped(facts, scope);
   const here = <T extends { branchId: string; supplierId: string; at: string }>(rows: readonly T[], id: string) =>
     rows.filter((r) => r.supplierId === id && inScope(r) && dayOf(r.at) <= asOf);
   const suppliers = facts.suppliers

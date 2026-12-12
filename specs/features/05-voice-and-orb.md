@@ -79,7 +79,7 @@ await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
     model: "gemini-3.8-flash-tts",
     input: [{ type: "user_input", content: [{ type: "text", text,
       annotations: [{ type: "speech_metadata", style: "warm, gentle and caring, like a trusted friend" }] }] }],
-    response_format: { type: "audio" },
+    response_format: { type: "audio", mime_type: "audio/wav" },
     generation_config: { speech_config: [{ voice: IVA_VOICE /* default "Sulafat" */ }] },
   }),
   signal: AbortSignal.timeout(20000),

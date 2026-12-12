@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     async start(controller) {
       const send = (event: IvaEvent) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
       try {
-        await run({ client: ivaClient(), person, workingIn, question, history, today: demoToday(), send, signal: request.signal });
+        await run({ client: ivaClient(), person, workingIn, question, history, today: demoToday(), send, signal: request.signal, speechSecret: secret });
       } catch (cause) {
         // run() turns every model and tool failure into a notice; reaching here is a bug in the loop itself.
         console.error("Iva's loop failed", cause);

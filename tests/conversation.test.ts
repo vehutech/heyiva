@@ -3,6 +3,7 @@ import type { IvaEvent } from "@/lib/events";
 import { auditEntries } from "@/server/audit";
 import { NOTICES } from "@/server/iva/errors";
 import { SYSTEM_PROMPT } from "@/server/iva/prompt";
+import { verifySpeech } from "@/server/iva/speech";
 import { type Exchange, run } from "@/server/iva/run";
 import { createScriptedClient } from "@/server/iva/scripted";
 import { personFor } from "@/server/session";
@@ -10,6 +11,7 @@ import { personFor } from "@/server/session";
 vi.spyOn(console, "log").mockImplementation(() => undefined); // audit lines
 
 const TODAY = "2026-12-12";
+const SECRET = "s".repeat(32);
 
 async function ask(userId: string, question: string, opts: { workingIn?: string; history?: Exchange[]; client?: ReturnType<typeof createScriptedClient> | null } = {}) {
   const person = personFor(userId)!;
@@ -24,6 +26,7 @@ async function ask(userId: string, question: string, opts: { workingIn?: string;
     today: TODAY,
     send: (e) => events.push(e),
     signal: new AbortController().signal,
+    speechSecret: SECRET,
   });
   const text = events.flatMap((e) => (e.type === "text" ? [e.delta] : [])).join("");
   const kinds = events.map((e) => (e.type === "state" ? `state ${e.state}` : e.type === "done" ? `done ${e.status}` : e.type));
@@ -34,7 +37,7 @@ describe("the loop with a scripted model", () => {
   it("sell-today as Adaeze: events in order, sources, exact figure", async () => {
     const r = await ask("usr_adaeze", "How much did we sell today?");
     const collapsed = r.kinds.filter((k, i) => k !== "text" || r.kinds[i - 1] !== "text");
-    expect(collapsed).toEqual(["state thinking", "tool", "state responding", "text", "sources", "done answered"]);
+    expect(collapsed).toEqual(["state thinking", "tool", "state responding", "text", "sources", "speech", "done answered"]);
     expect(r.events.find((e) => e.type === "tool")).toEqual({ type: "tool", name: "get_sales_summary", label: "Sales report" });
     expect(r.events.find((e) => e.type === "sources")).toEqual({ type: "sources", sources: [{ label: "Sales report", covers: "All branches (Ikeja and Lekki), 2026-12-12" }] });
     expect(r.text).toBe("Net sales for All branches (Ikeja and Lekki), 2026-12-12: ₦1,248,500.\nFrom: Sales report");
@@ -119,6 +122,30 @@ describe("the loop with a scripted model", () => {
   });
 });
 
+describe("the speech event", () => {
+  it("carries the answer as spoken, signed for this person, just before done", async () => {
+    const r = await ask("usr_adaeze", "How much did we sell today?");
+    const speech = r.events.at(-2)!;
+    expect(speech).toMatchObject({ type: "speech", text: "Net sales for All branches (Ikeja and Lekki), 2026-12-12: 1,248,500 naira." });
+    if (speech.type !== "speech") throw new Error("no speech event");
+    expect(verifySpeech("usr_adaeze", speech.text, speech.signature, SECRET)).toBe(true);
+    expect(verifySpeech("usr_tunde", speech.text, speech.signature, SECRET)).toBe(false);
+  });
+
+  it("a refusal answer is spoken too", async () => {
+    const r = await ask("usr_chiamaka", "What was our profit this month?");
+    expect(r.events.find((e) => e.type === "speech")).toMatchObject({ text: "You do not have permission to see the Profit and loss report. Ask the owner to give you access." });
+  });
+
+  it.each(["cut off", "refuse this", "loop forever"])("no speech for %s", async (q) => {
+    expect((await ask("usr_adaeze", q)).kinds.includes("speech")).toBe(false);
+  });
+
+  it("no speech with no key", async () => {
+    expect((await ask("usr_adaeze", "How much did we sell today?", { client: null })).kinds.includes("speech")).toBe(false);
+  });
+});
+
 describe("the request", () => {
   it("context turn first, system prompt verbatim with cache_control, no tool_choice or temperature", async () => {
     const r = await ask("usr_adaeze", "How much did we sell today?");
@@ -161,7 +188,7 @@ describe("the browser can leave", () => {
     const controller = new AbortController();
     const events: IvaEvent[] = [];
     await run({
-      client, person, workingIn: "all", question: "How much did we sell today?", history: [], today: TODAY, signal: controller.signal,
+      client, person, workingIn: "all", question: "How much did we sell today?", history: [], today: TODAY, signal: controller.signal, speechSecret: SECRET,
       send: (e) => {
         events.push(e);
         if (e.type === "tool") controller.abort();
@@ -177,7 +204,7 @@ describe("the browser can leave", () => {
     let sent = 0;
     await run({
       client, person: personFor("usr_adaeze")!, workingIn: "all", question: "How much did we sell today?", history: [], today: TODAY,
-      signal: new AbortController().signal,
+      signal: new AbortController().signal, speechSecret: SECRET,
       send: () => {
         if (++sent > 1) throw new Error("stream closed");
       },

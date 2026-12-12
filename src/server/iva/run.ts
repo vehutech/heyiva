@@ -6,6 +6,7 @@ import type { Person } from "../scope";
 import type { IvaClient, StepMessage, StreamParams } from "./client";
 import { NOTICES, errorNotice } from "./errors";
 import { SYSTEM_PROMPT, contextTurn } from "./prompt";
+import { signSpeech, spokenText } from "./speech";
 import { TOOLS, reportLabel, runTool } from "./tools";
 
 export const MAX_STEPS = 6;
@@ -25,6 +26,7 @@ export type RunInput = {
   today: string;
   send: (event: IvaEvent) => void; // throws once the browser has gone
   signal: AbortSignal;
+  speechSecret: string; // signs the speech event so /api/speak reads only Iva's own answers
 };
 
 /** Thrown when the browser has left: stop at once, spend nothing more. */
@@ -49,6 +51,7 @@ export async function run(input: RunInput): Promise<Status> {
   const tools: string[] = [];
   const sources = new Map<string, Source>();
   const tokens = { input: 0, output: 0 };
+  let answer = "";
 
   const send = (event: IvaEvent) => {
     if (signal.aborted) throw new Abandoned();
@@ -61,6 +64,8 @@ export async function run(input: RunInput): Promise<Status> {
   const finish = (status: Status, notice?: { kind: NoticeKind; text: string }): Status => {
     if (notice) send({ type: "notice", ...notice });
     send({ type: "sources", sources: [...sources.values()] });
+    const said = status === "answered" || status === "refused" ? spokenText(answer) : "";
+    if (said) send({ type: "speech", text: said, signature: signSpeech(person.userId, said, input.speechSecret) });
     send({ type: "done", status });
     record(status);
     return status;
@@ -111,6 +116,7 @@ export async function run(input: RunInput): Promise<Status> {
               send({ type: "state", state: "responding" });
             }
             stepText = true;
+            answer += delta;
             send({ type: "text", delta });
           });
           message = await stream.finalMessage();

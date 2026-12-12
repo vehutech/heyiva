@@ -1,3 +1,4 @@
+import { DraftCard } from "./DraftCard";
 import type { Turn } from "./types";
 
 export function PersonMessage({ text }: { text: string }) {
@@ -29,6 +30,9 @@ export function IvaMessage({ turn }: { turn: Turn }) {
           {turn.notice}
         </p>
       )}
+      {turn.drafts.map((d) => (
+        <DraftCard key={d.draftId} draft={d} />
+      ))}
       {turn.sources.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Reports used">
           {turn.sources.map((s) => (

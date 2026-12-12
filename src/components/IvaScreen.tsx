@@ -80,7 +80,7 @@ export function IvaScreen({ userId, person, today, scripted, choices, defaultWor
       const id = Date.now();
       const update = (change: (t: Turn) => Partial<Turn>) => setTurns((all) => all.map((t) => (t.id === id ? { ...t, ...change(t) } : t)));
       const history = turns.filter((t) => t.status === "answered").slice(-3).map((t) => ({ question: t.question, answer: t.answer }));
-      setTurns((all) => [...all, { id, question: question.trim(), answer: "", streaming: true, sources: [], refusals: [] }]);
+      setTurns((all) => [...all, { id, question: question.trim(), answer: "", streaming: true, sources: [], refusals: [], drafts: [] }]);
       setDraft("");
       orb.begin();
 
@@ -115,6 +115,9 @@ export function IvaScreen({ userId, person, today, scripted, choices, defaultWor
             break;
           case "refusal":
             update((t) => ({ refusals: [...t.refusals, event.text] }));
+            break;
+          case "draft":
+            update((t) => ({ drafts: [...t.drafts, event.draft] }));
             break;
           case "notice":
             update(() => ({ notice: event.text }));

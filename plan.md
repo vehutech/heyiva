@@ -49,10 +49,10 @@
 - [x] Run pnpm check and pnpm build and fix everything they report
 - [x] Ask the acceptance questions A, C, T and B with a real key and compare every figure
 - [ ] Check voice V1 to V5 by hand in Chrome with a real GEMINI_API_KEY
-- [ ] Deploy to Vercel from GitHub with DATABASE_URL, ANTHROPIC_API_KEY, GEMINI_API_KEY and SESSION_SECRET set
+- [x] Deploy to Vercel from GitHub with DATABASE_URL, ANTHROPIC_API_KEY, GEMINI_API_KEY and SESSION_SECRET set
 
 ## Milestone 2: Drafts
 
-- [ ] Implement prepare_stock_in, the draft store and the confirm and discard route per feature 04
-- [ ] Build the DraftCard and extend the conversation and browser tests for drafts
+- [x] Implement prepare_stock_in, the draft store and the confirm and discard route per feature 04
+- [x] Build the DraftCard and extend the conversation and browser tests for drafts
 - [ ] Run acceptance D1 to D6 with a real key

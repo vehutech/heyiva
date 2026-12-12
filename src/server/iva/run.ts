@@ -165,6 +165,7 @@ export async function run(input: RunInput): Promise<Status> {
           return await finish("error", { kind: "error", text: NOTICES.other });
         }
         if (outcome.refusal) send({ type: "refusal", text: outcome.refusal });
+        if (outcome.draft) send({ type: "draft", draft: outcome.draft });
         if (outcome.source) sources.set(`${outcome.source.label}|${outcome.source.covers}`, outcome.source);
         results.push({ type: "tool_result", tool_use_id: block.id, content: outcome.content, ...(outcome.isError && { is_error: true }) });
       }

@@ -315,6 +315,25 @@ CREATE TABLE IF NOT EXISTS audit_log (
   outcome text NOT NULL,
   FOREIGN KEY (user_id, business_id) REFERENCES users (id, business_id)
 );
+-- Stock-in drafts (feature 04): prepared by Iva, recorded only when a permitted person confirms.
+CREATE TABLE IF NOT EXISTS drafts (
+  id text PRIMARY KEY,
+  business_id text NOT NULL,
+  branch_id text NOT NULL,
+  created_by text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  supplier_id text NOT NULL,
+  lines jsonb NOT NULL,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'discarded')),
+  decided_by text,
+  decided_at timestamptz,
+  purchase_id text,
+  FOREIGN KEY (branch_id, business_id) REFERENCES branches (id, business_id),
+  FOREIGN KEY (supplier_id, business_id) REFERENCES suppliers (id, business_id),
+  FOREIGN KEY (created_by, business_id) REFERENCES users (id, business_id),
+  CHECK ((status = 'confirmed') = (purchase_id IS NOT NULL))
+);
+
 CREATE INDEX IF NOT EXISTS audit_log_business_at ON audit_log (business_id, at);
 
 CREATE INDEX IF NOT EXISTS sales_business ON sales (business_id, seq);

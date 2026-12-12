@@ -1,4 +1,4 @@
-import type { IvaEvent, Source } from "@/lib/events";
+import type { DraftView, IvaEvent, Source } from "@/lib/events";
 
 export type Turn = {
   id: number;
@@ -7,6 +7,7 @@ export type Turn = {
   streaming: boolean;
   sources: Source[];
   refusals: string[];
+  drafts: DraftView[];
   notice?: string;
   status?: Extract<IvaEvent, { type: "done" }>["status"];
 };

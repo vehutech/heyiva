@@ -43,6 +43,10 @@ cp .env.example .env.local     # git-ignored; never commit it
 
 Restart `pnpm dev` after you change `.env.local`. Use Chrome or Edge for the mic (they provide speech recognition).
 
+Confirming a stock-in draft records a real purchase, so the figures change (milk in Ikeja goes from 11 to 31). To put
+the demo back to the seed's figures, run `pnpm db:reset-drafts`. It removes only the drafts and the purchases they
+recorded.
+
 `pnpm db:load` is safe to run more than once. It creates the tables if they are missing, adds only the rows that are
 missing, and then checks that every row of `data/seed.json` is in the database.
 

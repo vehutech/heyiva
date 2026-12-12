@@ -141,3 +141,28 @@ test("Iva's voice failing leaves the answer on screen with a calm line", async (
   await expect(page.getByTestId("iva-answer")).toContainText("Net sales for Lekki, 2026-12-12: ₦436,500.");
   await expect(page.getByText("Iva's voice is not connected yet: the server has no GEMINI_API_KEY. Add it and restart.")).toBeVisible();
 });
+
+test("milestone 2: a stock-in draft is recorded only when Adaeze presses Confirm", async ({ page }) => {
+  await signIn(page, "Adaeze Okafor");
+  await page.getByLabel("Working in").selectOption("Ikeja");
+  // One question at a time: the chat bar waits for the answer to finish, as a person would.
+  const ask = async (q: string) => {
+    await expect(page.locator("[data-orb-state]")).toHaveAttribute("data-orb-state", "idle");
+    await page.getByLabel("Ask Iva about your business").fill(q);
+    await page.keyboard.press("Enter");
+  };
+  await ask("How many cartons of milk do we have?");
+  await expect(page.getByTestId("iva-answer").nth(0)).toContainText("11");
+
+  await ask("Add 20 cartons of milk to Ikeja stock");
+  const card = page.getByTestId("draft-card");
+  await expect(card).toContainText("Stock in: Ikeja");
+  await expect(card).toContainText("₦378,000");
+  await expect(card).toContainText("Coastal Distributors");
+  await card.getByRole("button", { name: "Confirm" }).click();
+  await expect(card.getByRole("status")).toHaveText("Recorded");
+  await expect(card.getByRole("button", { name: "Confirm" })).toHaveCount(0);
+
+  await ask("How many cartons of milk do we have?");
+  await expect(page.getByTestId("iva-answer").nth(2)).toContainText("31");
+});

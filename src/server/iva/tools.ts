@@ -2,18 +2,19 @@ import "server-only";
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { demoToday, isRealDay, type Period } from "@/lib/dates";
-import type { Source, ToolName } from "@/lib/events";
+import type { DraftView, Source, ToolName } from "@/lib/events";
 import { money } from "@/lib/money";
 import { factsFor } from "../data/store";
 import type { Facts } from "../data/types";
-import { can, reportRefusal, type Permission } from "../permissions";
+import { prepare } from "../drafts";
+import { can, reportRefusal, STOCK_IN_REFUSAL, type Permission } from "../permissions";
 import { resolveScope, type Person, type Scope } from "../scope";
 import { customerBalances } from "../services/customers";
 import { compareExpenses, expenses, type Expenses } from "../services/expenses";
 import { moneyPosition } from "../services/money";
 import { profitAndLoss } from "../services/profit";
 import { salesSummary, type SalesFigures } from "../services/sales";
-import { matchProducts, stockLevels, type StockRow } from "../services/stock";
+import { matchProducts, matchSupplier, stockLevels, type StockRow } from "../services/stock";
 import { supplierBalances } from "../services/suppliers";
 
 export type { ToolName } from "@/lib/events";
@@ -49,6 +50,12 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
       current: { type: "object", properties: { from: day, to: day }, required: ["from", "to"], additionalProperties: false },
       previous: { type: "object", properties: { from: day, to: day }, required: ["from", "to"], additionalProperties: false } },
       required: ["current", "previous"], additionalProperties: false } },
+  // milestone 2: appended last, so milestone 1's cache prefix is unchanged
+  { name: "prepare_stock_in", eager_input_streaming: true,
+    description: "Prepares a stock-in draft: goods received into one branch from a supplier. It changes nothing; the person must press Confirm. Quantities are in each product's unit (\"20 cartons of milk\" is quantity 20). Leave supplier out to use the product's usual supplier at that branch.",
+    input_schema: { type: "object", properties: { branch,
+      items: { type: "array", minItems: 1, maxItems: 10, items: { type: "object", properties: { product: { type: "string" }, quantity: { type: "integer", minimum: 1, maximum: 10000 } }, required: ["product", "quantity"], additionalProperties: false } },
+      supplier: { type: "string" } }, required: ["items"], additionalProperties: false } },
 ];
 
 // ── Zod mirrors of the schemas ──
@@ -66,10 +73,19 @@ const INPUTS = {
   compare_expenses: z
     .object({ branch: zBranch, current: z.object(zPeriod).strict(), previous: z.object(zPeriod).strict() })
     .strict(),
-} satisfies Partial<Record<ToolName, z.ZodTypeAny>>;
-type MilestoneOneTool = keyof typeof INPUTS;
+  prepare_stock_in: z
+    .object({
+      branch: zBranch,
+      items: z.array(z.object({ product: z.string(), quantity: z.number().int().min(1).max(10000) }).strict()).min(1).max(10),
+      supplier: z.string().optional(),
+    })
+    .strict(),
+} satisfies Record<ToolName, z.ZodTypeAny>;
+type ReportTool = Exclude<ToolName, "prepare_stock_in">;
+const DRAFT_LABEL = "Stock-in draft";
+export const ONE_BRANCH = "Stock is added to one branch at a time. Say which branch.";
 
-const REPORTS: Record<MilestoneOneTool, { label: string; permission: Permission }> = {
+const REPORTS: Record<ReportTool, { label: string; permission: Permission }> = {
   get_sales_summary: { label: "Sales report", permission: "reports.sales" },
   get_profit_and_loss: { label: "Profit and loss report", permission: "reports.profit" },
   get_money_position: { label: "Money report", permission: "reports.money" },
@@ -81,7 +97,7 @@ const REPORTS: Record<MilestoneOneTool, { label: string; permission: Permission 
 
 /** The report label for a tool name, or undefined for an unknown tool (which gets no browser `tool` event). */
 export const reportLabel = (name: string): string | undefined =>
-  name in REPORTS ? REPORTS[name as MilestoneOneTool].label : undefined;
+  name === "prepare_stock_in" ? DRAFT_LABEL : name in REPORTS ? REPORTS[name as ReportTool].label : undefined;
 
 // ── Results ──
 
@@ -90,6 +106,7 @@ export type ToolOutcome = {
   isError: boolean;
   refusal?: string;
   source?: Source; // only for a result with figures
+  draft?: DraftView; // only when a draft was prepared
 };
 
 const ok = (result: { report: string; covers: string } & Record<string, unknown>, withSource = true): ToolOutcome => ({
@@ -147,7 +164,7 @@ type Guarded<T> = { args: T; scope: Scope; report: string; facts: Facts } | { ou
 
 /** Zod → branch → permission → records range, in that order (feature 03). Reads the business's facts once. */
 async function guard<T extends { branch?: string }>(
-  tool: MilestoneOneTool,
+  tool: ReportTool,
   schema: z.ZodType<T, z.ZodTypeDef, unknown>,
   input: unknown,
   ctx: { person: Person; workingIn: string; today: string },
@@ -171,7 +188,8 @@ async function guard<T extends { branch?: string }>(
 export async function runTool(person: Person, workingIn: string, name: string, input: unknown, today: string = demoToday()): Promise<ToolOutcome> {
   if (!(name in INPUTS)) return failed(`Unknown tool ${name}.`);
   const ctx = { person, workingIn, today };
-  const tool = name as MilestoneOneTool;
+  if (name === "prepare_stock_in") return prepareStockIn(input, ctx);
+  const tool = name as ReportTool;
 
   switch (tool) {
     case "get_sales_summary": {
@@ -281,4 +299,37 @@ export async function runTool(person: Person, workingIn: string, name: string, i
       });
     }
   }
+}
+
+/** Zod → one branch → permission → products → supplier, then a stored pending draft (feature 04). */
+async function prepareStockIn(input: unknown, ctx: { person: Person; workingIn: string; today: string }): Promise<ToolOutcome> {
+  const parsed = INPUTS.prepare_stock_in.safeParse(input);
+  if (!parsed.success) return failed(issuesText(parsed.error));
+  const args = parsed.data;
+  const scope = resolveScope(ctx.person, args.branch, ctx.workingIn);
+  if ("refusal" in scope) return refused(scope.refusal);
+  if (scope.branchIds.length !== 1) return refused(ONE_BRANCH);
+  if (!can(ctx.person.role, "drafts.stock_in")) return refused(STOCK_IN_REFUSAL);
+  const facts = await factsFor(ctx.person.businessId); // the session's business, never the model's
+  const covers = `${scope.label}, ${ctx.today}`;
+  const items = [];
+  for (const item of args.items) {
+    const match = matchProducts(item.product, facts.products);
+    if (match.kind === "several") {
+      return ok({ report: DRAFT_LABEL, covers, candidates: match.products.map((p) => p.name), question: "Which one do you mean?" }, false);
+    }
+    if (match.kind === "none") return ok({ report: DRAFT_LABEL, covers, notFound: item.product.trim(), categories: match.categories }, false);
+    items.push({ product: match.product, quantity: item.quantity });
+  }
+  let supplierId: string | null = null;
+  if (args.supplier !== undefined) {
+    const supplier = matchSupplier(args.supplier, facts.suppliers);
+    if (!supplier) {
+      return ok({ report: DRAFT_LABEL, covers, question: "Which supplier delivered it?", suppliers: facts.suppliers.map((x) => x.name) }, false);
+    }
+    supplierId = supplier.id;
+  }
+  const draft = await prepare(ctx.person, scope, facts, ctx.today, items, supplierId);
+  if ("question" in draft) return ok({ report: DRAFT_LABEL, covers, ...draft }, false);
+  return { ...ok(draft, false), draft };
 }

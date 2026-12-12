@@ -75,6 +75,13 @@ export type ProductMatch =
   | { kind: "several"; products: Product[] }
   | { kind: "none"; categories: string[] };
 
+/** Every word of the query is a word of the name: one supplier, or null (none or several). Same word rule as products. */
+export function matchSupplier<T extends { name: string }>(query: string, suppliers: readonly T[]): T | null {
+  const q = words(query);
+  const found = q.length === 0 ? [] : suppliers.filter((s) => q.every((w) => new Set(words(s.name)).has(w)));
+  return found.length === 1 ? found[0] : null;
+}
+
 /** Find a product from a person's words by whole words (domain/inventory.md). Never guesses. */
 export function matchProducts(query: string, products: readonly Product[]): ProductMatch {
   const q = words(query);

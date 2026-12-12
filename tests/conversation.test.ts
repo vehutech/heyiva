@@ -95,9 +95,13 @@ describe("the loop with a scripted model", () => {
     expect([r.kinds.includes("tool"), r.text]).toEqual([false, "I can only see your own business, Adaeze Stores."]);
   });
 
-  it("milestone 1 has no prepare_stock_in: the answer is the tool's error, never a draft", async () => {
+  it("milk-draft: a draft event with the exact figures, and Iva says nothing is recorded yet", async () => {
     const r = await ask("usr_adaeze", "Add 20 cartons of milk to Ikeja stock", { workingIn: "Ikeja" });
-    expect([r.text, r.kinds.includes("tool")]).toEqual(["Unknown tool prepare_stock_in.", false]);
+    const draft = r.events.find((e) => e.type === "draft");
+    expect(r.text).toBe("I have prepared a stock-in draft. Nothing is recorded until you press Confirm.\nFrom: Stock-in draft");
+    expect(draft?.type === "draft" && [draft.draft.supplier, draft.draft.total.naira, draft.draft.lines[0].stockNow, draft.draft.lines[0].stockAfter]).toEqual([
+      "Coastal Distributors", "₦378,000", 11, 31,
+    ]);
   });
 
   it("loop-forever: too_many_steps after exactly 6 requests", async () => {

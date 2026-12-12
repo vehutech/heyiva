@@ -13,13 +13,14 @@ const today = { from: TODAY, to: TODAY };
 const json = (content: string) => JSON.parse(content);
 
 describe("definitions", () => {
-  it("are the seven milestone 1 tools in order, each eager", async () => {
+  it("are the eight tools in order (prepare_stock_in last, for the cache), each eager", async () => {
     expect(TOOLS.map((t) => t.name)).toEqual([
-      "get_sales_summary", "get_profit_and_loss", "get_money_position", "get_customer_balances", "get_stock_levels", "get_expenses", "compare_expenses",
+      "get_sales_summary", "get_profit_and_loss", "get_money_position", "get_customer_balances", "get_stock_levels", "get_expenses", "compare_expenses", "prepare_stock_in",
     ]);
     expect(TOOLS.every((t) => t.eager_input_streaming === true)).toBe(true);
     expect(reportLabel("get_stock_levels")).toBe("Stock report");
-    expect(reportLabel("prepare_stock_in")).toBeUndefined();
+    expect(reportLabel("prepare_stock_in")).toBe("Stock-in draft");
+    expect(reportLabel("make_tea")).toBeUndefined();
   });
 });
 
@@ -75,8 +76,13 @@ describe("invalid input fails Zod and runs no service", () => {
     spy.mockRestore();
   });
 
-  it("an unknown tool runs nothing; milestone 1 has no prepare_stock_in", async () => {
-    expect(await runTool(adaeze, "all", "prepare_stock_in", { items: [{ product: "milk", quantity: 20 }] }, TODAY)).toEqual({ content: "Unknown tool prepare_stock_in.", isError: true });
+  it("an unknown tool runs nothing", async () => {
+    expect(await runTool(adaeze, "all", "make_tea", {}, TODAY)).toEqual({ content: "Unknown tool make_tea.", isError: true });
+  });
+
+  it("prepare_stock_in: quantity 0 fails Zod and makes no draft", async () => {
+    const r = await runTool(adaeze, "Ikeja", "prepare_stock_in", { items: [{ product: "milk", quantity: 0 }] }, TODAY);
+    expect([r.isError, r.content.startsWith("Invalid input: items.0.quantity:"), r.draft]).toEqual([true, true, undefined]);
   });
 });
 

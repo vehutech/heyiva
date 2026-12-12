@@ -1,7 +1,8 @@
 // The shape of data/seed.json (domain/seed.md). Money is integer kobo; timestamps are ISO 8601 in Lagos time.
 
 export type Id = string;
-export type Role = "owner" | "manager" | "sales";
+export type { Role } from "@/lib/people";
+import type { Role } from "@/lib/people";
 
 export type Meta = {
   description: string;

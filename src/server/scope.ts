@@ -1,4 +1,5 @@
 import "server-only";
+import { ALL_BRANCHES, joinAnd } from "@/lib/people";
 import type { Role } from "./data/types";
 
 /** Who is asking, from the signed session only (feature 01). */
@@ -15,8 +16,6 @@ export type Person = {
 /** Which branches of one business a question covers (feature 01). The only way a service learns a business id. */
 export type Scope = { businessId: string; branchIds: string[]; label: string };
 
-const joinAnd = (names: string[]) =>
-  names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 
 /** The refusal for a branch the person cannot see (domain/permissions.md). `requested` is as written, trimmed. */
 export const branchRefusal = (person: Person, requested: string) =>
@@ -27,7 +26,7 @@ function scopeOf(person: Person, branches: Person["branches"]): Scope {
     person.businessBranchCount === 1
       ? person.businessName
       : branches.length > 1
-        ? `All branches (${joinAnd(branches.map((b) => b.name))})`
+        ? `${ALL_BRANCHES} (${joinAnd(branches.map((b) => b.name))})`
         : branches[0].name;
   return { businessId: person.businessId, branchIds: branches.map((b) => b.id), label };
 }

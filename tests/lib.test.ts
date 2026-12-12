@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import seed from "../data/seed.json";
 import expected from "../specs/expected-answers.json";
 import { formatNaira, money } from "@/lib/money";
-import { SEED_DEMO_TODAY, demoToday, isRealDay, periods } from "@/lib/dates";
+import { SEED_DEMO_TODAY, demoToday, isRealDay, longDay, periods } from "@/lib/dates";
+import { joinAnd } from "@/lib/people";
 
 describe("formatNaira", () => {
   it.each([
@@ -64,4 +65,13 @@ describe("dates", () => {
     ["2026-1-01", false],
     ["yesterday", false],
   ])("isRealDay(%s) is %s", (day, ok) => expect(isRealDay(day)).toBe(ok));
+});
+
+it("longDay writes the header's date", () => {
+  expect(longDay("2026-12-12")).toBe("Saturday, 12 December 2026");
+  expect(longDay("2026-11-01")).toBe("Sunday, 1 November 2026");
+});
+
+it("joinAnd", () => {
+  expect([joinAnd([]), joinAnd(["Ikeja"]), joinAnd(["Ikeja", "Lekki"]), joinAnd(["A", "B", "C"])]).toEqual(["", "Ikeja", "Ikeja and Lekki", "A, B and C"]);
 });

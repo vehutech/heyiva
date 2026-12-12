@@ -6,9 +6,9 @@ import type { ReactNode } from "react";
 
 export type HeaderPerson = { name: string; roleLabel: string; businessName: string };
 
-type Props = { person: HeaderPerson; today: string; scripted: boolean; workingIn: ReactNode; orb?: ReactNode };
+type Props = { person: HeaderPerson; today: string; scripted: boolean; workingIn: ReactNode; voiceToggle: ReactNode; orb?: ReactNode };
 
-export function Header({ person, today, scripted, workingIn, orb }: Props) {
+export function Header({ person, today, scripted, workingIn, voiceToggle, orb }: Props) {
   const router = useRouter();
 
   async function signOut() {
@@ -34,6 +34,7 @@ export function Header({ person, today, scripted, workingIn, orb }: Props) {
         {person.name} · {person.roleLabel}
       </span>
       {orb}
+      {voiceToggle}
       <button
         type="button"
         onClick={signOut}

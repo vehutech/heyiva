@@ -10,6 +10,10 @@ import type { Turn } from "./chat/types";
 import { Header, type HeaderPerson } from "./Header";
 import { LiveOrb } from "./orb/LiveOrb";
 import { useOrbState } from "./orb/useOrbState";
+import { MicButton } from "./voice/MicButton";
+import { useListening } from "./voice/useListening";
+import { useVoice } from "./voice/useVoice";
+import { VoiceToggle } from "./voice/VoiceToggle";
 import { WorkingIn } from "./WorkingIn";
 
 export type ScreenProps = {
@@ -23,6 +27,7 @@ export type ScreenProps = {
 };
 
 const CONNECTION = "Iva could not be reached. Check the internet connection and try again.";
+const AUTO_SEND_MS = 600;
 
 export function IvaScreen({ userId, person, today, scripted, choices, defaultWorkingIn, businessBranchCount }: ScreenProps) {
   const key = `iva.workingIn.${userId}`;
@@ -30,7 +35,21 @@ export function IvaScreen({ userId, person, today, scripted, choices, defaultWor
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [status, setStatus] = useState<string | null>(null);
-  const orb = useOrbState({ listening: false, voiceBusy: false });
+  const voice = useVoice();
+  const autoSend = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const askLatest = useRef<(question: string) => void>(() => undefined);
+  const cancelAutoSend = useCallback(() => {
+    if (autoSend.current) clearTimeout(autoSend.current);
+    autoSend.current = null;
+  }, []);
+  const mic = useListening({
+    onWords: setDraft,
+    onFinal: useCallback((text: string) => {
+      setDraft(text);
+      autoSend.current = setTimeout(() => askLatest.current(text), AUTO_SEND_MS);
+    }, []),
+  });
+  const orb = useOrbState({ listening: mic.listening, voiceBusy: voice.busy });
   const end = useRef<HTMLDivElement>(null);
   const busy = turns.some((t) => t.streaming);
 
@@ -53,7 +72,11 @@ export function IvaScreen({ userId, person, today, scripted, choices, defaultWor
 
   const ask = useCallback(
     async (question: string) => {
+      cancelAutoSend();
       if (busy || !canAsk(question)) return;
+      voice.stop();
+      voice.clearError();
+      mic.clearError();
       const id = Date.now();
       const update = (change: (t: Turn) => Partial<Turn>) => setTurns((all) => all.map((t) => (t.id === id ? { ...t, ...change(t) } : t)));
       const history = turns.filter((t) => t.status === "answered").slice(-3).map((t) => ({ question: t.question, answer: t.answer }));
@@ -99,6 +122,9 @@ export function IvaScreen({ userId, person, today, scripted, choices, defaultWor
           case "sources":
             update(() => ({ sources: event.sources }));
             break;
+          case "speech":
+            void voice.speak(event);
+            break;
           case "done":
             seen.done = true;
             setStatus(null);
@@ -116,8 +142,29 @@ export function IvaScreen({ userId, person, today, scripted, choices, defaultWor
       }
       if (!seen.done) fail(CONNECTION);
     },
-    [busy, turns, workingIn, orb],
+    [busy, turns, workingIn, orb, voice, mic, cancelAutoSend],
   );
+
+  useEffect(() => {
+    askLatest.current = ask;
+  }, [ask]);
+
+  useEffect(() => {
+    if (!mic.listening) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") mic.stop();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mic]);
+
+  function pressMic() {
+    if (mic.listening) return mic.stop();
+    cancelAutoSend();
+    voice.stop();
+    voice.clearError();
+    mic.start();
+  }
 
   const empty = turns.length === 0;
   return (
@@ -128,6 +175,7 @@ export function IvaScreen({ userId, person, today, scripted, choices, defaultWor
         scripted={scripted}
         workingIn={<WorkingIn choices={choices} value={workingIn} onChange={choose} businessBranchCount={businessBranchCount} />}
         orb={empty ? undefined : <LiveOrb state={orb.state} size={56} />}
+        voiceToggle={<VoiceToggle on={voice.on} onToggle={voice.toggle} />}
       />
       {!empty && (
         <p role="status" className="sticky top-16 z-10 h-6 bg-canvas text-center text-caption text-tertiary">
@@ -140,6 +188,7 @@ export function IvaScreen({ userId, person, today, scripted, choices, defaultWor
             <LiveOrb state={orb.state} size={160} />
             <h1 className="font-display text-display">Hey Iva</h1>
             <p className="text-center text-small text-secondary">Ask about your sales, stock, money or who owes you.</p>
+            {mic.supported && <p className="text-center text-caption text-tertiary">Press the mic and ask, or type.</p>}
             {scripted && (
               <span className="flex h-control-sm items-center rounded-full bg-raised px-3 text-caption text-secondary sm:hidden">
                 Scripted test mode
@@ -162,7 +211,17 @@ export function IvaScreen({ userId, person, today, scripted, choices, defaultWor
           {orb.state === "thinking" ? "Iva is thinking" : orb.state === "done" ? "Iva answered" : ""}
         </p>
       </main>
-      <ChatBar value={draft} onChange={setDraft} onSend={() => ask(draft)} busy={busy} />
+      <ChatBar
+        value={draft}
+        onChange={(value) => {
+          cancelAutoSend(); // any keystroke cancels the auto-send of spoken words
+          setDraft(value);
+        }}
+        onSend={() => ask(draft)}
+        busy={busy}
+        mic={mic.supported ? <MicButton listening={mic.listening} disabled={busy} onPress={pressMic} /> : undefined}
+        hint={mic.error ?? voice.error}
+      />
     </div>
   );
 }

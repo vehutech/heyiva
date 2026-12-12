@@ -34,7 +34,7 @@
 
 - [x] Copy assets/orb into src/components/orb and wire useOrbState to the events
 - [x] Build the thread, messages, example chips, source chips, status line and chat bar per DESIGN.md
-- [ ] Add the mic button, speech recognition and Iva's voice (on by default, header toggle) per feature 05
+- [x] Add the mic button, speech recognition and Iva's voice (on by default, header toggle) per feature 05
 - [ ] Write tests/e2e/hey-iva.spec.ts with the scripted model and make it pass
 
 ## Milestone 1: Ship

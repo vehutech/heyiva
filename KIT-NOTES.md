@@ -33,3 +33,5 @@ DevFest build; delete this file once hey-iva-devfest is produced.
   The production error is minified (`i is not a function`); running `next dev` showed it at once. Use a block body.
 - **t20** DESIGN.md's fixed `h-control-sm` source chip overflows at 360 px when `covers` is long; used
   `min-h-control-sm py-1`. The textarea's global focus ring doubles the chat bar border; put the ring on the bar.
+- **t21** Current Chromium has an unprefixed `window.SpeechRecognition` (headless it hears nothing). A browser test
+  that fakes recognition must replace both `SpeechRecognition` and `webkitSpeechRecognition`.

@@ -1,7 +1,8 @@
-# AGENTS.md: building Hey Iva
+# AGENTS.md: working on Hey Iva
 
-You are building **Hey Iva**, a talk-to-your-business assistant for a Nigerian shop, from the specifications in this
-repository. The specifications are the source of truth. Code that disagrees with them is wrong; a specification
+You are working on **Hey Iva**, a talk-to-your-business assistant for a Nigerian shop. Milestone 1 is built and runs
+out of the box (`pnpm install && pnpm dev`); `plan.md` lists what is next. Everything is built from the specifications
+in this repository. The specifications are the source of truth. Code that disagrees with them is wrong; a specification
 that seems wrong is raised, never silently worked around.
 
 ## Read in this order before writing code

@@ -13,7 +13,7 @@
 - [x] Implement services for money position, supplier balances and customer balances
 - [x] Implement services for stock levels with per-branch low and product matching from domain/inventory.md
 - [x] Implement services for expenses and the expense comparison
-- [ ] Write tests/services.test.ts looping over specs/expected-answers.json and make every case pass
+- [x] Write tests/services.test.ts looping over specs/expected-answers.json and make every case pass
 
 ## Milestone 1: Session and scope
 

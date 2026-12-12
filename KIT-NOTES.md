@@ -28,3 +28,8 @@ DevFest build; delete this file once hey-iva-devfest is produced.
   architecture.md, DESIGN.md, acceptance.md (V1 to V5), plan.md, .env.example, README.md, decision 0008. Copy these
   into the DevFest kit. Gemini TTS docs moved to https://aistudio.google.com/docs/speech-generation; model ids and
   the Interactions API body were checked there on 2026-12-12.
+- **t20** Gotcha worth a slide: `useEffect(() => el.scrollIntoView())` crashes the page in current Chromium
+  ("destroy is not a function"), because `scrollIntoView` now returns a Promise that React takes as the cleanup.
+  The production error is minified (`i is not a function`); running `next dev` showed it at once. Use a block body.
+- **t20** DESIGN.md's fixed `h-control-sm` source chip overflows at 360 px when `covers` is long; used
+  `min-h-control-sm py-1`. The textarea's global focus ring doubles the chat bar border; put the ring on the bar.

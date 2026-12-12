@@ -85,6 +85,7 @@ export async function run(input: RunInput): Promise<Status> {
     const orb: { phase: "thinking" | "responding" } = { phase: "thinking" };
 
     for (let step = 1; step <= MAX_STEPS; step++) {
+      if (signal.aborted) throw new Abandoned(); // never pay for a request nobody will read
       let message: StepMessage | null = null;
       let stepText = false;
       for (let attempt = 0; message === null; attempt++) {

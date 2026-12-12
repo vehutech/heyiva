@@ -56,3 +56,8 @@ export function demoUsers(): readonly User[] {
 export function recordsStart(): string {
   return seed.meta.periodStart;
 }
+
+/** Every branch name in the demo world, for the scripted model's "branch if named" (specs/testing.md) only. */
+export function demoBranchNames(): string[] {
+  return seed.branches.map((b) => b.name);
+}

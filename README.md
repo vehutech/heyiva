@@ -16,7 +16,7 @@ made up.
 You need **Node.js 22** and **pnpm 10** (`npm install -g pnpm@10`).
 
 ```bash
-git clone <this repository's URL> hey-iva
+git clone https://github.com/vehutech/heyiva.git hey-iva
 cd hey-iva
 pnpm install
 pnpm dev                       # http://localhost:3000

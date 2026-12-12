@@ -1,0 +1,49 @@
+# Hey Iva build plan
+
+## Milestone 1: Foundation
+
+- [x] Install dependencies with pnpm install and confirm pnpm typecheck runs on the empty app
+- [ ] Create src/app layout with fonts, globals.css importing tailwindcss and assets/brand/tokens.css, and a placeholder page that builds
+- [ ] Create src/server/data/types.ts and store.ts loading data/seed.json per business
+- [ ] Create src/lib/money.ts and src/lib/dates.ts with unit tests for the formatter and the three periods
+
+## Milestone 1: Business services
+
+- [ ] Implement services for sales and profit and loss per domain/accounting.md
+- [ ] Implement services for money position, supplier balances and customer balances
+- [ ] Implement services for stock levels with per-branch low and product matching from domain/inventory.md
+- [ ] Implement services for expenses and the expense comparison
+- [ ] Write tests/services.test.ts looping over specs/expected-answers.json and make every case pass
+
+## Milestone 1: Session and scope
+
+- [ ] Implement signed session cookies and the session API routes per feature 01
+- [ ] Implement resolveScope and permissions with the exact refusal texts
+- [ ] Build the sign-in page and the header with Working in
+
+## Milestone 1: Iva
+
+- [ ] Define the tools, Zod inputs and runTool per feature 03
+- [ ] Write tests/tools.test.ts for every refusal and isolation case
+- [ ] Add the system prompt, context turn and plain-language errors per feature 02
+- [ ] Implement the streaming tool loop in src/server/iva/run.ts and the NDJSON route
+- [ ] Implement the scripted client and tests/conversation.test.ts per specs/testing.md
+
+## Milestone 1: The screen
+
+- [ ] Copy assets/orb into src/components/orb and wire useOrbState to the events
+- [ ] Build the thread, messages, example chips, source chips, status line and chat bar per DESIGN.md
+- [ ] Write tests/e2e/hey-iva.spec.ts with the scripted model and make it pass
+
+## Milestone 1: Ship
+
+- [ ] Run pnpm check and pnpm build and fix everything they report
+- [ ] Ask the acceptance questions A, C, T and B with a real key and compare every figure
+- [ ] Deploy to Vercel with ANTHROPIC_API_KEY and SESSION_SECRET set
+
+## Milestone 2: Drafts and voice
+
+- [ ] Implement prepare_stock_in, the draft store and the confirm and discard route per feature 04
+- [ ] Build the DraftCard and extend the conversation and browser tests for drafts
+- [ ] Add the mic button with speech recognition and the read-aloud toggle per feature 05
+- [ ] Run acceptance D1 to D6 with a real key

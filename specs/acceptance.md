@@ -59,6 +59,16 @@ Business date: **2026-12-12**. "This month" is 2026-12-01 to 2026-12-12. "Last m
 | D5 | "What do we owe suppliers?" (Ikeja) | ₦1,194,000: Lagos Grains Ltd ₦816,000, Coastal Distributors ₦378,000 |
 | D6 | Chiamaka: "Add 5 cartons of milk" | `You do not have permission to add stock. Ask the owner or a manager.` No card. |
 
+## Voice (by hand, in Chrome, with `GEMINI_API_KEY` set)
+
+| # | Step | Must happen |
+|---|---|---|
+| V1 | Adaeze presses the mic and says "How much did we sell today?" | The words appear in the input, send by themselves, the orb is listening then thinking |
+| V2 | The answer arrives | Iva says it aloud in a warm voice ("1,248,500 naira" spoken, not "N" or a symbol), without the "From:" line; the orb is responding while she speaks |
+| V3 | Press the mic while Iva is speaking | She stops at once and the mic listens |
+| V4 | Turn Iva's voice off, ask again | The answer shows; nothing is spoken |
+| V5 | Remove `GEMINI_API_KEY`, ask | The answer shows; a calm line says Iva's voice is not connected |
+
 ## Automated
 
 - `pnpm test` passes: every figure in `specs/expected-answers.json` for every scope and period; every refusal text;

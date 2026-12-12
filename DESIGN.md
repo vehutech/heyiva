@@ -21,6 +21,8 @@ value (`bg-[#123456]`, `text-[17px]`, `p-[13px]`), never an inline colour. Spaci
 | Example chip | `bg-raised text-secondary text-small rounded-full px-4 h-control-sm hover:text-primary` |
 | Primary button (Send, Confirm) | `bg-brand text-on-brand hover:bg-brand-hover rounded-full h-control-md` |
 | Secondary button (Discard, Sign out) | `border border-line text-secondary hover:bg-raised rounded-full h-control-md` |
+| Mic button (the main control) | `bg-brand text-on-brand hover:bg-brand-hover rounded-full h-control-lg w-control-lg`; listening: `bg-accent` |
+| Voice toggle (header) | icon button, `text-secondary hover:text-primary h-control-sm w-control-sm rounded-full` |
 | Notice card | `bg-surface border border-line text-secondary rounded-lg` (calm: never red) |
 | "Recorded" | `text-success` |
 | Figures in a draft table | `font-mono` |
@@ -45,7 +47,7 @@ and the brand line, Inter for everything else, JetBrains Mono for figures in the
 │  thread, max-w-3xl, centred; Iva left, person right        │
 │        Reading the Sales report   (status under the orb)   │
 ├───────────────────────────────────────────────────────────┤
-│  [ Ask Iva about your business…              (mic) (➤) ]  │  chat bar: sticky bottom, max-w-3xl
+│  ( MIC )  [ Ask Iva about your business…            (➤) ]  │  chat bar: sticky bottom, max-w-3xl
 └───────────────────────────────────────────────────────────┘
 ```
 
@@ -85,6 +87,9 @@ Given in `assets/orb/` and specified in `specs/features/05-voice-and-orb.md`. It
 | Title | Hey Iva |
 | Subtitle | Ask about your sales, stock, money or who owes you. |
 | Placeholder | Ask Iva about your business… |
+| Mic button label | Speak to Iva (listening: Stop listening) |
+| Voice toggle label | Iva speaks her answers (on) / Iva's voice is off (off) |
+| Hint under the subtitle | Press the mic and ask, or type. |
 | Status while a tool runs | Reading the <report label> (in the thin sticky line under the header; the orb has moved there by then) |
 | Answer footer | From: <reports> (from the model) and the source chips |
 | Sign-in title | Who is using Iva? |

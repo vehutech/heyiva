@@ -24,3 +24,7 @@ DevFest build; delete this file once hey-iva-devfest is produced.
 - **product** Hey Iva is meant to be voice-first (speak to Iva, Iva speaks back in a warm, natural female voice).
   The kit has typing first, voice as milestone 2 and browser speech synthesis off by default. product.md, feature 05,
   DESIGN.md and plan.md need rewriting so voice is milestone 1 and spoken replies are the default.
+- **voice** Done in heyiva: product.md, feature 02 (prompt rule 9, chat bar), feature 05 (voice section rewritten),
+  architecture.md, DESIGN.md, acceptance.md (V1 to V5), plan.md, .env.example, README.md, decision 0008. Copy these
+  into the DevFest kit. Gemini TTS docs moved to https://aistudio.google.com/docs/speech-generation; model ids and
+  the Interactions API body were checked there on 2026-12-12.

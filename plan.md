@@ -28,22 +28,24 @@
 - [ ] Add the system prompt, context turn and plain-language errors per feature 02
 - [ ] Implement the streaming tool loop in src/server/iva/run.ts and the NDJSON route
 - [ ] Implement the scripted client and tests/conversation.test.ts per specs/testing.md
+- [ ] Implement spokenText, the signed speech event and /api/speak with Gemini TTS, with tests/speech.test.ts, per feature 05
 
 ## Milestone 1: The screen
 
 - [ ] Copy assets/orb into src/components/orb and wire useOrbState to the events
 - [ ] Build the thread, messages, example chips, source chips, status line and chat bar per DESIGN.md
+- [ ] Add the mic button, speech recognition and Iva's voice (on by default, header toggle) per feature 05
 - [ ] Write tests/e2e/hey-iva.spec.ts with the scripted model and make it pass
 
 ## Milestone 1: Ship
 
 - [ ] Run pnpm check and pnpm build and fix everything they report
 - [ ] Ask the acceptance questions A, C, T and B with a real key and compare every figure
-- [ ] Deploy to Vercel with ANTHROPIC_API_KEY and SESSION_SECRET set
+- [ ] Check voice V1 to V5 by hand in Chrome with a real GEMINI_API_KEY
+- [ ] Deploy to Vercel with ANTHROPIC_API_KEY, GEMINI_API_KEY and SESSION_SECRET set
 
-## Milestone 2: Drafts and voice
+## Milestone 2: Drafts
 
 - [ ] Implement prepare_stock_in, the draft store and the confirm and discard route per feature 04
 - [ ] Build the DraftCard and extend the conversation and browser tests for drafts
-- [ ] Add the mic button with speech recognition and the read-aloud toggle per feature 05
 - [ ] Run acceptance D1 to D6 with a real key

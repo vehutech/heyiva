@@ -13,6 +13,7 @@ Decisions behind each choice are in `docs/decisions/`. Do not change a decision 
 | Icons | `lucide-react` 0.400.0 |
 | Validation | Zod 3.25.76 |
 | Model | `@anthropic-ai/sdk` 0.133.0, model `claude-opus-5-5` (decision 0003) |
+| Voice | Listening: the browser's `SpeechRecognition`. Speaking: Gemini TTS `gemini-3.8-flash-tts` over REST with `fetch` (no SDK), voice `Sulafat` (decision 0008) |
 | Tests | Vitest 5.1.2 (unit, service, tool, conversation); `@playwright/test` 1.65.2 (browser) |
 | Deploy | Vercel |
 
@@ -29,6 +30,7 @@ src/
     sign-in/page.tsx              choose a demo user
     api/session/route.ts          GET who am I · POST { userId } sign in · DELETE sign out
     api/iva/route.ts              POST a question → NDJSON event stream
+    api/speak/route.ts            POST { text, signature } → audio/wav of Iva's voice (feature 05)
     api/drafts/[id]/route.ts      POST { action: "confirm" | "discard" }
   components/
     orb/                          the orb (from assets/orb) and useOrb(state)
@@ -46,6 +48,7 @@ src/
     iva/run.ts                    the tool-use loop (manual, streaming)
     iva/events.ts                 re-exports the event types from src/lib/events.ts
     iva/scripted.ts               the scripted model for tests (decision 0007)
+    iva/speech.ts                 spokenText(answer), signing it, and the Gemini TTS call (feature 05)
     drafts.ts                     prepare, confirm, discard (in memory)
     audit.ts                      audit entries (in memory + one JSON line to the server log)
   lib/
@@ -81,7 +84,9 @@ Services never call the model; tools call services; nothing in `server/` imports
 5. Each tool call: the input is validated with Zod; the branch is resolved against the person's branches; the
    permission is checked; then the service runs with the session's business id. The result (or the refusal) goes
    back to the model. The browser gets a `tool` event (and a `refusal` event if refused).
-6. Text streams to the browser as `text` events. At the end, a `sources` event lists the reports used, and `done`.
+6. Text streams to the browser as `text` events. At the end, a `sources` event lists the reports used, a `speech`
+   event carries the words to say aloud (signed), and `done`. The browser posts the `speech` event to `/api/speak`
+   and plays Iva's voice.
 7. An audit entry records who asked what, in which scope, which tools ran, the outcome and the tokens.
 
 ## The event stream (`application/x-ndjson`, one JSON object per line)
@@ -94,6 +99,7 @@ type IvaEvent =
   | { type: "text"; delta: string }
   | { type: "draft"; draft: DraftView }                      // milestone 2
   | { type: "sources"; sources: { label: string; covers: string }[] }
+  | { type: "speech"; text: string; signature: string }        // the answer as spoken; only when Iva wrote text
   | { type: "notice"; kind: "error" | "cut_off" | "refused" | "too_many_steps"; text: string }
   | { type: "done"; status: "answered" | "error" | "cut_off" | "refused" | "too_many_steps" };
 ```
@@ -106,11 +112,13 @@ type IvaEvent =
 | `SESSION_SECRET` | always | At least 32 characters; signs the session cookie. Missing or short: the server refuses to start a session with `SESSION_SECRET must be set to at least 32 characters.` |
 | `DEMO_TODAY` | no | The business date. Defaults to `seed.meta.demoToday` (`2026-12-12`). |
 | `IVA_MODEL` | no | `claude` (default) or `scripted` (tests and offline runs; the screen then shows a "Scripted test mode" chip). |
+| `GEMINI_API_KEY` | for Iva's voice | The Gemini API key (Google AI Studio). Missing: answers still stream and show; `/api/speak` answers 503 with `Iva's voice is not connected yet: the server has no GEMINI_API_KEY. Add it and restart.` |
+| `IVA_VOICE` | no | The Gemini prebuilt voice. Default `Sulafat` (warm). Others worth trying: `Achernar` (soft), `Vindemiatrix` (gentle). |
 
 `.env.example` lists them; `.env.local` is never committed.
 
 ## Deploy
 
-Vercel, framework preset Next.js, Node 22. Set `ANTHROPIC_API_KEY` and `SESSION_SECRET` in the project's environment
+Vercel, framework preset Next.js, Node 22. Set `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` and `SESSION_SECRET` in the project's environment
 variables. Confirmed drafts live in the memory of one server instance (decision 0002): on Vercel they can disappear
 between requests, which the draft card says ("Demo: confirmed stock is kept until the server restarts").

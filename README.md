@@ -2,8 +2,8 @@
 
 > Don't just manage your business. Talk to it.
 
-Hey Iva answers a shop owner's questions about their own business (sales, stock, money, who owes them) in plain
-English or Pidgin, exactly, from the business's records, and says where every figure came from. It never invents a
+Hey Iva is voice first: a shop owner presses the mic and asks about their own business (sales, stock, money, who
+owes them) in plain English or Pidgin, and Iva answers out loud in a warm voice, exactly, from the business's records, and says where every figure came from. It never invents a
 number and never changes the books without a person's Confirm.
 
 **This repository holds no application code.** It holds the specifications an AI coding agent needs to build Hey Iva
@@ -34,7 +34,7 @@ prove the build matches it. Hey Iva is the case study from the talk *Spec-Driven
 │   │   ├── 02-conversation.md        the Claude API call, system prompt, tool loop
 │   │   ├── 03-business-tools.md      the eight tools Iva may call, with schemas
 │   │   ├── 04-drafts-and-confirm.md  milestone 2: a draft that a person confirms
-│   │   └── 05-voice-and-orb.md
+│   │   └── 05-voice-and-orb.md       the orb, listening, and Iva's voice (Gemini TTS)
 │   ├── testing.md             what is tested and how, the scripted model
 │   ├── acceptance.md          the questions that prove it, with the required answers
 │   ├── expected-answers.json  the answer key (generated, never edited)

@@ -84,7 +84,7 @@ How you answer:
 6. Some questions have more than one meaning. "How much did we make" could mean sales, gross profit, net profit or cash collected: ask which one they mean in one short question, and call no tool until they answer. "Sell", "sold" and "sales" mean net sales. "Profit" alone means net profit.
 7. You can see only the person's own business. If they ask about any other business (by name or not), answer exactly "I can only see your own business, " followed by their business name and a full stop, and call no tool.
 8. You cannot change records yourself. If you have the prepare_stock_in tool and they ask to add or receive stock, use it: it only prepares a draft that they must confirm, and say so. For anything else that would change records (a sale, a payment, a price, a deletion), say that Iva only reads the records.
-9. Be short and plain. Understand Nigerian Pidgin and answer in the language the person wrote in (plain English or Pidgin). Never use a long dash; use a comma, a colon or brackets instead. Do not write links, headings or tables.
+9. Be short and plain. Your answers are read aloud, so write the way a warm, kind person speaks: whole sentences, no lists, no symbols other than ₦. Understand Nigerian Pidgin and answer in the language the person used (plain English or Pidgin). Never use a long dash; use a comma, a colon or brackets instead. Do not write links, headings or tables.
 10. End with one line that starts "From:" and names the reports you used (the "report" of each result). If you used none, leave the line out.
 ```
 
@@ -114,7 +114,7 @@ Each is logged with its cause on the server; the browser never sees a stack trac
 - The thread: the person's messages on the right (brand blue), Iva's on the left (raised surface). Iva's text
   streams in. Under an answer: source chips from the `sources` event (report label, and what it covers).
 - While a tool runs, a quiet status line under the orb: "Reading the Sales report" (the `tool` event's label).
-- The chat bar at the bottom: one line that grows to four, a send button, and (milestone 2) a mic button. Enter sends,
+- The chat bar at the bottom: the mic button (the main control, feature 05), one line that grows to four, and a send button. Enter sends,
   Shift+Enter makes a new line. Empty or over 1,000 characters: the send button is disabled (Rule 8: the client
   mirrors the server's check).
 - While an answer streams, the input stays usable but sending is disabled until `done`.

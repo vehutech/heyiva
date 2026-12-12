@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import expected from "../specs/expected-answers.json";
+import { periods } from "@/lib/dates";
+import { factsFor } from "@/server/data/store";
+import type { Scope } from "@/server/scope";
+import { profitAndLoss } from "@/server/services/profit";
+import { salesSummary } from "@/server/services/sales";
+
+// Every case comes from looping over the answer key, so nothing is missed (specs/testing.md).
+const PERIODS = ["today", "thisMonth", "lastMonth"] as const;
+const p = periods(expected.demoToday);
+const businesses = { adaeze: "biz_adaeze", bola: "biz_bola" } as const;
+
+function scopeOf(businessId: string, key: string): Scope {
+  const branchIds = key === "all" ? factsFor(businessId).branches.map((b) => b.id) : [key];
+  return { businessId, branchIds, label: key };
+}
+
+const cases = [
+  ...Object.entries(expected.adaeze).map(([key, answers]) => ({ key, businessId: businesses.adaeze, answers })),
+  ...Object.entries(expected.bola).map(([key, answers]) => ({ key, businessId: businesses.bola, answers })),
+].map(({ key, businessId, answers }) => ({ name: `${businessId} ${key}`, scope: scopeOf(businessId, key), answers }));
+const branchId = (scope: Scope, name: string) => factsFor(scope.businessId).branches.find((x) => x.name === name)!.id as "br_ikeja" | "br_lekki";
+
+describe.each(cases)("$name", ({ scope, answers }) => {
+  it.each(PERIODS)("sales %s", (k) => {
+    const { perBranch, ...got } = salesSummary(scope, p[k]);
+    const want = answers.sales[k];
+    expect({ from: want.from, to: want.to, ...got }).toEqual(want);
+    for (const b of perBranch ?? []) {
+      const own = expected.adaeze[branchId(scope, b.branch)].sales[k];
+      expect({ from: own.from, to: own.to, ...b }).toEqual({ branch: b.branch, ...own });
+    }
+    expect(perBranch?.length).toBe(scope.branchIds.length > 1 ? scope.branchIds.length : undefined);
+  });
+
+  it.each(PERIODS)("profit and loss %s", (k) => {
+    const { perBranch, ...got } = profitAndLoss(scope, p[k]);
+    const want = answers.profitAndLoss[k];
+    expect({ from: want.from, to: want.to, ...got }).toEqual(want);
+    for (const b of perBranch ?? []) {
+      const own = expected.adaeze[branchId(scope, b.branch)].profitAndLoss[k];
+      expect(b).toEqual({ branch: b.branch, netSales: own.netSales, grossProfit: own.grossProfit, netProfit: own.netProfit });
+    }
+  });
+});
+
+describe("All branches is the sum of the branches", () => {
+  it.each(PERIODS)("sales and profit %s", (k) => {
+    const all = scopeOf("biz_adaeze", "all");
+    const parts = all.branchIds.map((id) => scopeOf("biz_adaeze", id));
+    const s = salesSummary(all, p[k]);
+    const pl = profitAndLoss(all, p[k]);
+    for (const f of ["salesCount", "grossSales", "voidedCount", "returnsCount", "returnsValue", "netSales", "paidAtSale", "onAccount"] as const) {
+      expect(s[f]).toBe(parts.reduce((t, x) => t + salesSummary(x, p[k])[f], 0));
+    }
+    for (const f of ["netSales", "costOfGoodsSold", "grossProfit", "stockWrittenOff", "expenses", "netProfit"] as const) {
+      expect(pl[f]).toBe(parts.reduce((t, x) => t + profitAndLoss(x, p[k])[f], 0));
+    }
+  });
+});

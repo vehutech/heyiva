@@ -9,7 +9,7 @@
 
 ## Milestone 1: Business services
 
-- [ ] Implement services for sales and profit and loss per domain/accounting.md
+- [x] Implement services for sales and profit and loss per domain/accounting.md
 - [ ] Implement services for money position, supplier balances and customer balances
 - [ ] Implement services for stock levels with per-branch low and product matching from domain/inventory.md
 - [ ] Implement services for expenses and the expense comparison

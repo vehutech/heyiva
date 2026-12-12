@@ -3,7 +3,7 @@
 ## Milestone 1: Foundation
 
 - [x] Install dependencies with pnpm install and confirm pnpm typecheck runs on the empty app
-- [ ] Create src/app layout with fonts, globals.css importing tailwindcss and assets/brand/tokens.css, and a placeholder page that builds
+- [x] Create src/app layout with fonts, globals.css importing tailwindcss and assets/brand/tokens.css, and a placeholder page that builds
 - [ ] Create src/server/data/types.ts and store.ts loading data/seed.json per business
 - [ ] Create src/lib/money.ts and src/lib/dates.ts with unit tests for the formatter and the three periods
 

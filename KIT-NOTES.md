@@ -21,3 +21,6 @@ DevFest build; delete this file once hey-iva-devfest is produced.
 - **t6** A return has no `customerId`; "refunds to their account" must be traced through `saleId` to the sale's
   customer. accounting.md could say so. The seed has no `refund.method: "account"` return, so the answer key never
   exercises that path: a wrong implementation would still pass.
+- **product** Hey Iva is meant to be voice-first (speak to Iva, Iva speaks back in a warm, natural female voice).
+  The kit has typing first, voice as milestone 2 and browser speech synthesis off by default. product.md, feature 05,
+  DESIGN.md and plan.md need rewriting so voice is milestone 1 and spoken replies are the default.

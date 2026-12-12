@@ -4,6 +4,7 @@ import { periods } from "@/lib/dates";
 import { factsFor } from "@/server/data/store";
 import type { Scope } from "@/server/scope";
 import { customerBalances } from "@/server/services/customers";
+import { compareExpenses, expenses } from "@/server/services/expenses";
 import { moneyPosition } from "@/server/services/money";
 import { profitAndLoss } from "@/server/services/profit";
 import { salesSummary } from "@/server/services/sales";
@@ -49,6 +50,26 @@ describe.each(cases)("$name", ({ scope, answers }) => {
   });
 });
 
+describe.each(cases)("$name expenses", ({ scope, answers }) => {
+  it.each(PERIODS)("expenses %s", (k) => {
+    const got = expenses(scope, p[k]);
+    const want = answers.expenses[k];
+    expect(got.total).toBe(want.total);
+    expect(got.byCategory.map((c) => [c.category, c.total])).toEqual(Object.entries(want.byCategory));
+  });
+
+  it("this month compared with last month", () => {
+    const got = compareExpenses(scope, p.thisMonth, p.lastMonth);
+    expect([got.current.total, got.previous.total]).toEqual([answers.expenses.thisMonth.total, answers.expenses.lastMonth.total]);
+    expect(got.difference).toBe(answers.expenses.thisMonth.total - answers.expenses.lastMonth.total);
+  });
+});
+
+it("A5: Adaeze Stores spent exactly 71,600,000 kobo less this month than last", () => {
+  const all = scopeOf("biz_adaeze", "all");
+  expect(compareExpenses(all, p.thisMonth, p.lastMonth).difference).toBe(-71600000);
+});
+
 describe.each(cases)("$name as of today", ({ scope, answers }) => {
   it("money position", () => expect(moneyPosition(scope, expected.demoToday)).toEqual(answers.moneyToday));
   it("customer balances", () => expect(customerBalances(scope, expected.demoToday)).toEqual(answers.customersToday));
@@ -79,6 +100,7 @@ describe("All branches is the sum of the branches", () => {
     for (const f of ["cashInTill", "cashAtBank", "total"] as const) expect(m[f]).toBe(total((s) => moneyPosition(s, day)[f]));
     expect(customerBalances(all, day).totalOwed).toBe(total((s) => customerBalances(s, day).totalOwed));
     expect(supplierBalances(all, day).totalOwed).toBe(total((s) => supplierBalances(s, day).totalOwed));
+    for (const k of PERIODS) expect(expenses(all, p[k]).total).toBe(total((s) => expenses(s, p[k]).total));
     const st = stockLevels(all, day);
     expect(st.unitsInStock).toBe(total((s) => stockLevels(s, day).unitsInStock));
     expect(st.valueAtCost).toBe(total((s) => stockLevels(s, day).valueAtCost));

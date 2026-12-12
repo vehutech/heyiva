@@ -1,0 +1,20 @@
+# Kit notes (rehearsal log for hey-iva-devfest)
+
+Friction, gaps and ambiguities found while building from the kit. Used to re-engineer the kit for the live
+DevFest build; delete this file once hey-iva-devfest is produced.
+
+## Found so far
+
+- **t1** Repo was not a git repo; AGENTS.md assumes commits per task. The live kit should either ship as a git repo
+  or say `git init` is step zero.
+- **t1** `.gitignore` does not ignore `.DS_Store` or agent tool folders (`.claude/`, `.serena/`); a
+  `.claude/settings.local.json` would be committed by `git add -A`.
+- **t3** `seed.json` `meta` has `generatedBy`, which `domain/seed.md` does not list.
+- **t3** Importing `seed.json` widens string unions (`role`, `kind`, `status`) to `string`, so the agent must assert
+  the type. The kit could say so (or ship `types.ts`) to save a step on stage.
+- **t5** `Scope` is defined in feature 01 / t11 but every service from t5 needs it; the agent has to create it early.
+  Moving the type to t3 (data) would remove the forward reference.
+- **t5** Typing the answer key in tests is awkward: `expected-answers.json` has per-scope `byCategory` objects with
+  different keys, so a single `Record<string, Answers>` cast fails `tsc`. A note in `specs/testing.md` would help.
+- **process** CLAUDE.md says "say which task is next" but not whether to wait; the agent paused for permission after
+  each task. For the live run, say "continue to the next task without asking unless blocked".

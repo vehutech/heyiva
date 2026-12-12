@@ -8,8 +8,11 @@ export const SESSION_HOURS = 12;
 export const SECRET_MISSING = "SESSION_SECRET must be set to at least 32 characters.";
 
 /** The signing secret, or null when it is missing or too short (every session route then answers 500). */
+// `pnpm dev` with no SESSION_SECRET signs with this, so a fresh clone runs with no setup. Never used in production.
+const DEV_SECRET = "hey-iva-local-development-only-secret";
+
 export function sessionSecret(): string | null {
-  const s = process.env.SESSION_SECRET ?? "";
+  const s = process.env.SESSION_SECRET || (process.env.NODE_ENV === "development" ? DEV_SECRET : "");
   return s.length >= 32 ? s : null;
 }
 

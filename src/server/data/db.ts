@@ -46,10 +46,13 @@ export function neonDb(url: string): Db {
 
 let current: Promise<Db> | null = null;
 
-/** The database for this process: set by tests, else from DATABASE_URL ("pglite" = in-memory, loaded from the seed). */
+/**
+ * The database for this process: set by tests, else from DATABASE_URL ("pglite" = in-memory, loaded from the seed).
+ * `pnpm dev` with no DATABASE_URL uses pglite, so a fresh clone runs with no setup; production requires the URL.
+ */
 export function db(): Promise<Db> {
   if (current) return current;
-  const url = process.env.DATABASE_URL;
+  const url = process.env.DATABASE_URL || (process.env.NODE_ENV === "development" ? "pglite" : "");
   if (!url) throw new Error(NO_DATABASE);
   current =
     url === "pglite"

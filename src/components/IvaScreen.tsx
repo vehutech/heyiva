@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Header, type HeaderPerson } from "./Header";
+import { LiveOrb } from "./orb/LiveOrb";
 import { WorkingIn } from "./WorkingIn";
 
 export type ScreenProps = {
@@ -39,6 +40,7 @@ export function IvaScreen({ userId, person, today, scripted, choices, defaultWor
         workingIn={<WorkingIn choices={choices} value={workingIn} onChange={choose} businessBranchCount={businessBranchCount} />}
       />
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-3 p-4">
+        <LiveOrb state="idle" size={160} />
         <h1 className="font-display text-display">Hey Iva</h1>
         <p className="text-center text-small text-secondary">Ask about your sales, stock, money or who owes you.</p>
         {scripted && (

@@ -1,6 +1,6 @@
 import "server-only";
 import seedJson from "../../../data/seed.json";
-import type { Facts, Id, Seed } from "./types";
+import type { Facts, Id, Seed, User } from "./types";
 
 // JSON imports widen string unions (role, kind, status) to string, so the file is typed by assertion.
 // types.ts mirrors the generator's own types (tools/generate-seed.ts); tests/store.test.ts checks the partition.
@@ -45,4 +45,9 @@ export function factsFor(businessId: Id): Facts {
   const facts = byBusiness.get(businessId);
   if (!facts) throw new Error(`No business with id "${businessId}" in the demo data. Sign in again.`);
   return facts;
+}
+
+/** Every demo user, for the sign-in page and the session. Users carry their own business id. */
+export function demoUsers(): readonly User[] {
+  return seed.users;
 }

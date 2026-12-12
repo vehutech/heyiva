@@ -51,3 +51,8 @@ export function factsFor(businessId: Id): Facts {
 export function demoUsers(): readonly User[] {
   return seed.users;
 }
+
+/** The first day of records (seed.meta.periodStart): no period may start before it. */
+export function recordsStart(): string {
+  return seed.meta.periodStart;
+}

@@ -1,0 +1,283 @@
+import "server-only";
+import type Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { demoToday, isRealDay, type Period } from "@/lib/dates";
+import type { Source, ToolName } from "@/lib/events";
+import { money } from "@/lib/money";
+import { factsFor, recordsStart } from "../data/store";
+import { can, reportRefusal, type Permission } from "../permissions";
+import { resolveScope, type Person, type Scope } from "../scope";
+import { customerBalances } from "../services/customers";
+import { compareExpenses, expenses, type Expenses } from "../services/expenses";
+import { moneyPosition } from "../services/money";
+import { profitAndLoss } from "../services/profit";
+import { salesSummary, type SalesFigures } from "../services/sales";
+import { matchProducts, stockLevels, type StockRow } from "../services/stock";
+import { supplierBalances } from "../services/suppliers";
+
+export type { ToolName } from "@/lib/events";
+
+// ── Definitions, verbatim from specs/features/03-business-tools.md (order and text keep the prompt cache warm) ──
+
+const branch = { type: "string", description: 'A branch name, or "all" for all of the person\'s branches. Leave out to use their working branch.' };
+const day = { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" };
+
+// Typed as the SDK's tool type (not `as const`, whose readonly arrays the SDK does not accept).
+export const TOOLS: Anthropic.Beta.BetaTool[] = [
+  { name: "get_sales_summary", eager_input_streaming: true,
+    description: "Sales for a period: number of sales, gross sales, voided sales (counted only), returns, net sales and the part sold on credit. Use for any question about selling, sales or takings. Net sales is what was sold. With several branches it also gives each branch's figures.",
+    input_schema: { type: "object", properties: { branch, from: { ...day, description: "First day, inclusive." }, to: { ...day, description: "Last day, inclusive." } }, required: ["from", "to"], additionalProperties: false } },
+  { name: "get_profit_and_loss", eager_input_streaming: true,
+    description: "Profit and loss for a period: net sales, cost of goods sold, gross profit, stock written off, expenses and net profit.",
+    input_schema: { type: "object", properties: { branch, from: day, to: day }, required: ["from", "to"], additionalProperties: false } },
+  { name: "get_money_position", eager_input_streaming: true,
+    description: "Money held at the end of today: cash in the till, money at the bank, the total, each account, and what the business owes its suppliers.",
+    input_schema: { type: "object", properties: { branch }, additionalProperties: false } },
+  { name: "get_customer_balances", eager_input_streaming: true,
+    description: "Customers who owe the business money at the end of today, largest first, with each one's credit limit and the total owed. A credit limit applies at each branch separately, so across all branches a balance can be above it without the customer being over their limit.",
+    input_schema: { type: "object", properties: { branch }, additionalProperties: false } },
+  { name: "get_stock_levels", eager_input_streaming: true,
+    description: "Stock on hand now: quantity of each product in its unit, its reorder level, where it is low, and value at cost. Give product to ask about one product (words like \"milk\" or \"50kg rice\").",
+    input_schema: { type: "object", properties: { branch, product: { type: "string" } }, additionalProperties: false } },
+  { name: "get_expenses", eager_input_streaming: true,
+    description: "Expenses for a period: the total and the total for each category.",
+    input_schema: { type: "object", properties: { branch, from: day, to: day }, required: ["from", "to"], additionalProperties: false } },
+  { name: "compare_expenses", eager_input_streaming: true,
+    description: "Compares expenses in two periods: each period's total and categories, and the difference (current minus previous; negative means less was spent).",
+    input_schema: { type: "object", properties: { branch,
+      current: { type: "object", properties: { from: day, to: day }, required: ["from", "to"], additionalProperties: false },
+      previous: { type: "object", properties: { from: day, to: day }, required: ["from", "to"], additionalProperties: false } },
+      required: ["current", "previous"], additionalProperties: false } },
+];
+
+// ── Zod mirrors of the schemas ──
+
+const zDay = z.string().refine(isRealDay, "Invalid date");
+const zBranch = z.string().optional();
+const zPeriod = { from: zDay, to: zDay };
+const INPUTS = {
+  get_sales_summary: z.object({ branch: zBranch, ...zPeriod }).strict(),
+  get_profit_and_loss: z.object({ branch: zBranch, ...zPeriod }).strict(),
+  get_money_position: z.object({ branch: zBranch }).strict(),
+  get_customer_balances: z.object({ branch: zBranch }).strict(),
+  get_stock_levels: z.object({ branch: zBranch, product: z.string().optional() }).strict(),
+  get_expenses: z.object({ branch: zBranch, ...zPeriod }).strict(),
+  compare_expenses: z
+    .object({ branch: zBranch, current: z.object(zPeriod).strict(), previous: z.object(zPeriod).strict() })
+    .strict(),
+} satisfies Partial<Record<ToolName, z.ZodTypeAny>>;
+type MilestoneOneTool = keyof typeof INPUTS;
+
+const REPORTS: Record<MilestoneOneTool, { label: string; permission: Permission }> = {
+  get_sales_summary: { label: "Sales report", permission: "reports.sales" },
+  get_profit_and_loss: { label: "Profit and loss report", permission: "reports.profit" },
+  get_money_position: { label: "Money report", permission: "reports.money" },
+  get_customer_balances: { label: "Customer balances report", permission: "reports.customers" },
+  get_stock_levels: { label: "Stock report", permission: "reports.stock" },
+  get_expenses: { label: "Expenses report", permission: "reports.expenses" },
+  compare_expenses: { label: "Expenses report", permission: "reports.expenses" },
+};
+
+/** The report label for a tool name, or undefined for an unknown tool (which gets no browser `tool` event). */
+export const reportLabel = (name: string): string | undefined =>
+  name in REPORTS ? REPORTS[name as MilestoneOneTool].label : undefined;
+
+// ── Results ──
+
+export type ToolOutcome = {
+  content: string; // the tool_result content: a JSON string, or the error text when isError
+  isError: boolean;
+  refusal?: string;
+  source?: Source; // only for a result with figures
+};
+
+const ok = (result: { report: string; covers: string } & Record<string, unknown>, withSource = true): ToolOutcome => ({
+  content: JSON.stringify(result),
+  isError: false,
+  ...(withSource && { source: { label: result.report, covers: result.covers } }),
+});
+const refused = (text: string): ToolOutcome => ({ content: JSON.stringify({ refusal: text }), isError: false, refusal: text });
+const failed = (text: string): ToolOutcome => ({ content: text, isError: true });
+
+const periodCovers = (scope: Scope, p: Period) => `${scope.label}, ${p.from === p.to ? p.from : `${p.from} to ${p.to}`}`;
+
+const salesView = (f: SalesFigures) => ({
+  salesCount: f.salesCount,
+  grossSales: money(f.grossSales),
+  voidedCount: f.voidedCount,
+  returnsCount: f.returnsCount,
+  returnsValue: money(f.returnsValue),
+  netSales: money(f.netSales),
+  paidAtSale: money(f.paidAtSale),
+  onAccount: money(f.onAccount),
+});
+
+const expensesView = (report: string, covers: string, e: Expenses) => ({
+  report,
+  covers,
+  total: money(e.total),
+  byCategory: e.byCategory.map((c) => ({ category: c.category, total: money(c.total) })),
+});
+
+const stockRowView = (r: StockRow) => ({
+  name: r.name,
+  unit: r.unit,
+  quantity: r.quantity,
+  reorderLevel: r.reorderLevel,
+  low: r.low,
+  lowAt: r.lowAt,
+  valueAtCost: money(r.valueAtCost),
+  ...(r.byBranch && { byBranch: r.byBranch }),
+});
+
+function rangeRefusal(periods: Period[], today: string): string | null {
+  if (periods.some((p) => p.from > p.to)) return "The first day must be on or before the last day.";
+  const start = recordsStart();
+  if (periods.some((p) => p.from < start || p.to > today)) {
+    return `The records cover ${start} to ${today}. Ask about a day in that range.`;
+  }
+  return null;
+}
+
+function issuesText(error: z.ZodError): string {
+  return `Invalid input: ${error.issues.map((i) => (i.path.length ? `${i.path.join(".")}: ${i.message}` : i.message)).join("; ")}`;
+}
+
+type Guarded<T> = { args: T; scope: Scope; report: string } | { outcome: ToolOutcome };
+
+/** Zod → branch → permission → records range, in that order (feature 03). */
+function guard<T extends { branch?: string }>(
+  tool: MilestoneOneTool,
+  schema: z.ZodType<T, z.ZodTypeDef, unknown>,
+  input: unknown,
+  ctx: { person: Person; workingIn: string; today: string },
+  periodsOf: (args: T) => Period[] = () => [],
+): Guarded<T> {
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) return { outcome: failed(issuesText(parsed.error)) };
+  const scope = resolveScope(ctx.person, parsed.data.branch, ctx.workingIn);
+  if ("refusal" in scope) return { outcome: refused(scope.refusal) };
+  const { label: report, permission } = REPORTS[tool];
+  if (!can(ctx.person.role, permission)) return { outcome: refused(reportRefusal(report)) };
+  const outOfRange = rangeRefusal(periodsOf(parsed.data), ctx.today);
+  if (outOfRange) return { outcome: refused(outOfRange) };
+  return { args: parsed.data, scope, report };
+}
+
+/**
+ * Run one tool call for a signed-in person (feature 03). The business comes from `person` (the session) only.
+ */
+export function runTool(person: Person, workingIn: string, name: string, input: unknown, today: string = demoToday()): ToolOutcome {
+  if (!(name in INPUTS)) return failed(`Unknown tool ${name}.`);
+  const ctx = { person, workingIn, today };
+  const tool = name as MilestoneOneTool;
+
+  switch (tool) {
+    case "get_sales_summary": {
+      const g = guard(tool, INPUTS[tool], input, ctx, (a) => [a]);
+      if ("outcome" in g) return g.outcome;
+      const s = salesSummary(g.scope, g.args);
+      return ok({
+        report: g.report,
+        covers: periodCovers(g.scope, g.args),
+        ...salesView(s),
+        ...(s.perBranch && { perBranch: s.perBranch.map((b) => ({ branch: b.branch, ...salesView(b) })) }),
+      });
+    }
+    case "get_profit_and_loss": {
+      const g = guard(tool, INPUTS[tool], input, ctx, (a) => [a]);
+      if ("outcome" in g) return g.outcome;
+      const p = profitAndLoss(g.scope, g.args);
+      return ok({
+        report: g.report,
+        covers: periodCovers(g.scope, g.args),
+        netSales: money(p.netSales),
+        costOfGoodsSold: money(p.costOfGoodsSold),
+        grossProfit: money(p.grossProfit),
+        stockWrittenOff: money(p.stockWrittenOff),
+        expenses: money(p.expenses),
+        netProfit: money(p.netProfit),
+        ...(p.perBranch && {
+          perBranch: p.perBranch.map((b) => ({ branch: b.branch, netSales: money(b.netSales), grossProfit: money(b.grossProfit), netProfit: money(b.netProfit) })),
+        }),
+      });
+    }
+    case "get_money_position": {
+      const g = guard(tool, INPUTS[tool], input, ctx);
+      if ("outcome" in g) return g.outcome;
+      const m = moneyPosition(g.scope, today);
+      const s = supplierBalances(g.scope, today);
+      return ok({
+        report: g.report,
+        covers: `${g.scope.label}, end of ${today}`,
+        cashInTill: money(m.cashInTill),
+        cashAtBank: money(m.cashAtBank),
+        total: money(m.total),
+        accounts: m.accounts.map((a) => ({ name: a.name, kind: a.kind, balance: money(a.balance) })),
+        owedToSuppliers: { total: money(s.totalOwed), suppliers: s.suppliers.map((x) => ({ name: x.name, balance: money(x.balance) })) },
+      });
+    }
+    case "get_customer_balances": {
+      const g = guard(tool, INPUTS[tool], input, ctx);
+      if ("outcome" in g) return g.outcome;
+      const c = customerBalances(g.scope, today);
+      return ok({
+        report: g.report,
+        covers: `${g.scope.label}, end of ${today}`,
+        customersOwing: c.customersOwing,
+        totalOwed: money(c.totalOwed),
+        customers: c.customers.map((x) => ({ name: x.name, balance: money(x.balance), creditLimit: money(x.creditLimit) })),
+      });
+    }
+    case "get_stock_levels": {
+      const g = guard(tool, INPUTS[tool], input, ctx);
+      if ("outcome" in g) return g.outcome;
+      const { report } = g;
+      const covers = `${g.scope.label}, now`;
+      const levels = stockLevels(g.scope, today);
+      if (g.args.product === undefined) {
+        return ok({
+          report,
+          covers,
+          unitsInStock: levels.unitsInStock,
+          valueAtCost: money(levels.valueAtCost),
+          lowCount: levels.lowCount,
+          products: levels.products.map(stockRowView),
+        });
+      }
+      const match = matchProducts(g.args.product, factsFor(g.scope.businessId).products);
+      if (match.kind === "several") {
+        return ok({ report, covers, candidates: match.products.map((p) => p.name), question: "Which one do you mean?" }, false);
+      }
+      if (match.kind === "none") return ok({ report, covers, notFound: g.args.product.trim(), categories: match.categories }, false);
+      const row = levels.products.find((r) => r.productId === match.product.id)!;
+      return ok({
+        report,
+        covers,
+        unitsInStock: row.quantity,
+        valueAtCost: money(row.valueAtCost),
+        lowCount: row.low ? 1 : 0,
+        products: [stockRowView(row)],
+      });
+    }
+    case "get_expenses": {
+      const g = guard(tool, INPUTS[tool], input, ctx, (a) => [a]);
+      if ("outcome" in g) return g.outcome;
+      return ok(expensesView(g.report, periodCovers(g.scope, g.args), expenses(g.scope, g.args)));
+    }
+    case "compare_expenses": {
+      const g = guard(tool, INPUTS[tool], input, ctx, (a) => [a.current, a.previous]);
+      if ("outcome" in g) return g.outcome;
+      const { current, previous } = g.args;
+      const c = compareExpenses(g.scope, current, previous);
+      const span = (p: Period) => `${p.from} to ${p.to}`;
+      return ok({
+        report: g.report,
+        covers: `${g.scope.label}, ${span(current)} compared with ${span(previous)}`,
+        current: expensesView(g.report, periodCovers(g.scope, current), c.current),
+        previous: expensesView(g.report, periodCovers(g.scope, previous), c.previous),
+        difference: money(c.difference),
+      });
+    }
+  }
+}

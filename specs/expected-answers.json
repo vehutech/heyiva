@@ -1,0 +1,1377 @@
+{
+ "demoToday": "2026-12-12",
+ "periods": {
+  "today": [
+   "2026-12-12",
+   "2026-12-12"
+  ],
+  "thisMonth": [
+   "2026-12-01",
+   "2026-12-12"
+  ],
+  "lastMonth": [
+   "2026-11-01",
+   "2026-11-30"
+  ]
+ },
+ "adaeze": {
+  "all": {
+   "sales": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "salesCount": 8,
+     "grossSales": 124850000,
+     "voidedCount": 1,
+     "returnsCount": 0,
+     "returnsValue": 0,
+     "netSales": 124850000,
+     "paidAtSale": 122050000,
+     "onAccount": 2800000
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "salesCount": 135,
+     "grossSales": 1240630000,
+     "voidedCount": 3,
+     "returnsCount": 3,
+     "returnsValue": 9780000,
+     "netSales": 1230850000,
+     "paidAtSale": 1152330000,
+     "onAccount": 88300000
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "salesCount": 283,
+     "grossSales": 2362270000,
+     "voidedCount": 3,
+     "returnsCount": 1,
+     "returnsValue": 7800000,
+     "netSales": 2354470000,
+     "paidAtSale": 2175855000,
+     "onAccount": 186415000
+    }
+   },
+   "profitAndLoss": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "netSales": 124850000,
+     "costOfGoodsSold": 109145000,
+     "grossProfit": 15705000,
+     "stockWrittenOff": 0,
+     "expenses": 0,
+     "netProfit": 15705000
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "netSales": 1230850000,
+     "costOfGoodsSold": 1070185000,
+     "grossProfit": 160665000,
+     "stockWrittenOff": 1260000,
+     "expenses": 55400000,
+     "netProfit": 104005000
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "netSales": 2354470000,
+     "costOfGoodsSold": 2046270000,
+     "grossProfit": 308200000,
+     "stockWrittenOff": 1890000,
+     "expenses": 127000000,
+     "netProfit": 179310000
+    }
+   },
+   "expenses": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "total": 0,
+     "byCategory": {}
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "total": 55400000,
+     "byCategory": {
+      "Rent": 45000000,
+      "Generator fuel": 9300000,
+      "Transport": 1100000
+     }
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "total": 127000000,
+     "byCategory": {
+      "Salaries": 56000000,
+      "Rent": 45000000,
+      "Generator fuel": 18200000,
+      "Transport": 7800000
+     }
+    }
+   },
+   "moneyToday": {
+    "asOf": "2026-12-12",
+    "cashInTill": 18600000,
+    "cashAtBank": 930540000,
+    "total": 949140000,
+    "accounts": [
+     {
+      "accountId": "acc_ikj_till",
+      "name": "Ikeja till",
+      "kind": "till",
+      "balance": 10200000
+     },
+     {
+      "accountId": "acc_ikj_bank",
+      "name": "Ikeja bank account",
+      "kind": "bank",
+      "balance": 552960000
+     },
+     {
+      "accountId": "acc_lkk_till",
+      "name": "Lekki till",
+      "kind": "till",
+      "balance": 8400000
+     },
+     {
+      "accountId": "acc_lkk_bank",
+      "name": "Lekki bank account",
+      "kind": "bank",
+      "balance": 377580000
+     }
+    ]
+   },
+   "customersToday": {
+    "asOf": "2026-12-12",
+    "customersOwing": 4,
+    "totalOwed": 118115000,
+    "customers": [
+     {
+      "customerId": "cus_ngozi",
+      "name": "Mama Ngozi Provisions",
+      "balance": 56130000,
+      "creditLimit": 50000000
+     },
+     {
+      "customerId": "cus_emeka",
+      "name": "Emeka Mini Mart",
+      "balance": 32410000,
+      "creditLimit": 40000000
+     },
+     {
+      "customerId": "cus_halima",
+      "name": "Halima Kitchen",
+      "balance": 16045000,
+      "creditLimit": 25000000
+     },
+     {
+      "customerId": "cus_grace",
+      "name": "Grace Catering",
+      "balance": 13530000,
+      "creditLimit": 30000000
+     }
+    ]
+   },
+   "suppliersToday": {
+    "asOf": "2026-12-12",
+    "totalOwed": 81600000,
+    "suppliers": [
+     {
+      "supplierId": "sup_lagos_grains",
+      "name": "Lagos Grains Ltd",
+      "balance": 81600000
+     }
+    ]
+   },
+   "stockNow": {
+    "products": [
+     {
+      "productId": "prd_rice",
+      "name": "Rice 50kg",
+      "unit": "bag",
+      "quantity": 12,
+      "reorderLevel": 6,
+      "low": true,
+      "lowAt": [
+       "Lekki"
+      ],
+      "byBranch": [
+       {
+        "branch": "Ikeja",
+        "quantity": 8
+       },
+       {
+        "branch": "Lekki",
+        "quantity": 4
+       }
+      ],
+      "valueAtCost": 81600000
+     },
+     {
+      "productId": "prd_beans",
+      "name": "Beans 50kg",
+      "unit": "bag",
+      "quantity": 15,
+      "reorderLevel": 4,
+      "low": false,
+      "lowAt": [],
+      "byBranch": [
+       {
+        "branch": "Ikeja",
+        "quantity": 7
+       },
+       {
+        "branch": "Lekki",
+        "quantity": 8
+       }
+      ],
+      "valueAtCost": 126000000
+     },
+     {
+      "productId": "prd_garri",
+      "name": "Garri 10kg",
+      "unit": "bag",
+      "quantity": 25,
+      "reorderLevel": 10,
+      "low": true,
+      "lowAt": [
+       "Ikeja"
+      ],
+      "byBranch": [
+       {
+        "branch": "Ikeja",
+        "quantity": 5
+       },
+       {
+        "branch": "Lekki",
+        "quantity": 20
+       }
+      ],
+      "valueAtCost": 19250000
+     },
+     {
+      "productId": "prd_semo",
+      "name": "Semovita 10kg",
+      "unit": "bag",
+      "quantity": 12,
+      "reorderLevel": 8,
+      "low": true,
+      "lowAt": [
+       "Lekki"
+      ],
+      "byBranch": [
+       {
+        "branch": "Ikeja",
+        "quantity": 9
+       },
+       {
+        "branch": "Lekki",
+        "quantity": 3
+       }
+      ],
+      "valueAtCost": 13080000
+     },
+     {
+      "productId": "prd_oil",
+      "name": "Vegetable oil 5L",
+      "unit": "bottle",
+      "quantity": 71,
+      "reorderLevel": 12,
+      "low": false,
+      "lowAt": [],
+      "byBranch": [
+       {
+        "branch": "Ikeja",
+        "quantity": 31
+       },
+       {
+        "branch": "Lekki",
+        "quantity": 40
+       }
+      ],
+      "valueAtCost": 89460000
+     },
+     {
+      "productId": "prd_tomato",
+      "name": "Tomato paste (carton of 50)",
+      "unit": "carton",
+      "quantity": 14,
+      "reorderLevel": 6,
+      "low": true,
+      "lowAt": [
+       "Ikeja"
+      ],
+      "byBranch": [
+       {
+        "branch": "Ikeja",
+        "quantity": 1
+       },
+       {
+        "branch": "Lekki",
+        "quantity": 13
+       }
+      ],
+      "valueAtCost": 19880000
+     },
+     {
+      "productId": "prd_noodles",
+      "name": "Noodles (carton of 40)",
+      "unit": "carton",
+      "quantity": 60,
+      "reorderLevel": 15,
+      "low": false,
+      "lowAt": [],
+      "byBranch": [
+       {
+        "branch": "Ikeja",
+        "quantity": 26
+       },
+       {
+        "branch": "Lekki",
+        "quantity": 34
+       }
+      ],
+      "valueAtCost": 51600000
+     },
+     {
+      "productId": "prd_milk",
+      "name": "Milk 1L (carton of 12)",
+      "unit": "carton",
+      "quantity": 14,
+      "reorderLevel": 8,
+      "low": true,
+      "lowAt": [
+       "Lekki"
+      ],
+      "byBranch": [
+       {
+        "branch": "Ikeja",
+        "quantity": 11
+       },
+       {
+        "branch": "Lekki",
+        "quantity": 3
+       }
+      ],
+      "valueAtCost": 26460000
+     },
+     {
+      "productId": "prd_water",
+      "name": "Bottled water (pack of 12)",
+      "unit": "pack",
+      "quantity": 51,
+      "reorderLevel": 20,
+      "low": true,
+      "lowAt": [
+       "Lekki"
+      ],
+      "byBranch": [
+       {
+        "branch": "Ikeja",
+        "quantity": 42
+       },
+       {
+        "branch": "Lekki",
+        "quantity": 9
+       }
+      ],
+      "valueAtCost": 9690000
+     },
+     {
+      "productId": "prd_sugar",
+      "name": "Sugar 1kg",
+      "unit": "pack",
+      "quantity": 176,
+      "reorderLevel": 30,
+      "low": false,
+      "lowAt": [],
+      "byBranch": [
+       {
+        "branch": "Ikeja",
+        "quantity": 98
+       },
+       {
+        "branch": "Lekki",
+        "quantity": 78
+       }
+      ],
+      "valueAtCost": 22000000
+     },
+     {
+      "productId": "prd_detergent",
+      "name": "Detergent 1kg",
+      "unit": "pack",
+      "quantity": 29,
+      "reorderLevel": 15,
+      "low": true,
+      "lowAt": [
+       "Ikeja"
+      ],
+      "byBranch": [
+       {
+        "branch": "Ikeja",
+        "quantity": 13
+       },
+       {
+        "branch": "Lekki",
+        "quantity": 16
+       }
+      ],
+      "valueAtCost": 7540000
+     },
+     {
+      "productId": "prd_toothpaste",
+      "name": "Toothpaste 140g",
+      "unit": "tube",
+      "quantity": 36,
+      "reorderLevel": 20,
+      "low": true,
+      "lowAt": [
+       "Ikeja",
+       "Lekki"
+      ],
+      "byBranch": [
+       {
+        "branch": "Ikeja",
+        "quantity": 20
+       },
+       {
+        "branch": "Lekki",
+        "quantity": 16
+       }
+      ],
+      "valueAtCost": 3780000
+     }
+    ],
+    "lowCount": 8,
+    "low": [
+     "Rice 50kg (Lekki)",
+     "Garri 10kg (Ikeja)",
+     "Semovita 10kg (Lekki)",
+     "Tomato paste (carton of 50) (Ikeja)",
+     "Milk 1L (carton of 12) (Lekki)",
+     "Bottled water (pack of 12) (Lekki)",
+     "Detergent 1kg (Ikeja)",
+     "Toothpaste 140g (Ikeja, Lekki)"
+    ],
+    "unitsInStock": 515,
+    "valueAtCost": 470340000
+   }
+  },
+  "br_ikeja": {
+   "sales": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "salesCount": 5,
+     "grossSales": 81200000,
+     "voidedCount": 1,
+     "returnsCount": 0,
+     "returnsValue": 0,
+     "netSales": 81200000,
+     "paidAtSale": 78400000,
+     "onAccount": 2800000
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "salesCount": 79,
+     "grossSales": 760340000,
+     "voidedCount": 1,
+     "returnsCount": 1,
+     "returnsValue": 150000,
+     "netSales": 760190000,
+     "paidAtSale": 726720000,
+     "onAccount": 33620000
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "salesCount": 171,
+     "grossSales": 1330970000,
+     "voidedCount": 3,
+     "returnsCount": 0,
+     "returnsValue": 0,
+     "netSales": 1330970000,
+     "paidAtSale": 1195585000,
+     "onAccount": 135385000
+    }
+   },
+   "profitAndLoss": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "netSales": 81200000,
+     "costOfGoodsSold": 70910000,
+     "grossProfit": 10290000,
+     "stockWrittenOff": 0,
+     "expenses": 0,
+     "netProfit": 10290000
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "netSales": 760190000,
+     "costOfGoodsSold": 661430000,
+     "grossProfit": 98760000,
+     "stockWrittenOff": 0,
+     "expenses": 30500000,
+     "netProfit": 68260000
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "netSales": 1330970000,
+     "costOfGoodsSold": 1155365000,
+     "grossProfit": 175605000,
+     "stockWrittenOff": 1890000,
+     "expenses": 69900000,
+     "netProfit": 103815000
+    }
+   },
+   "expenses": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "total": 0,
+     "byCategory": {}
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "total": 30500000,
+     "byCategory": {
+      "Rent": 25000000,
+      "Generator fuel": 4900000,
+      "Transport": 600000
+     }
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "total": 69900000,
+     "byCategory": {
+      "Salaries": 32000000,
+      "Rent": 25000000,
+      "Generator fuel": 8600000,
+      "Transport": 4300000
+     }
+    }
+   },
+   "moneyToday": {
+    "asOf": "2026-12-12",
+    "cashInTill": 10200000,
+    "cashAtBank": 552960000,
+    "total": 563160000,
+    "accounts": [
+     {
+      "accountId": "acc_ikj_till",
+      "name": "Ikeja till",
+      "kind": "till",
+      "balance": 10200000
+     },
+     {
+      "accountId": "acc_ikj_bank",
+      "name": "Ikeja bank account",
+      "kind": "bank",
+      "balance": 552960000
+     }
+    ]
+   },
+   "customersToday": {
+    "asOf": "2026-12-12",
+    "customersOwing": 4,
+    "totalOwed": 55405000,
+    "customers": [
+     {
+      "customerId": "cus_ngozi",
+      "name": "Mama Ngozi Provisions",
+      "balance": 23725000,
+      "creditLimit": 50000000
+     },
+     {
+      "customerId": "cus_emeka",
+      "name": "Emeka Mini Mart",
+      "balance": 17030000,
+      "creditLimit": 40000000
+     },
+     {
+      "customerId": "cus_grace",
+      "name": "Grace Catering",
+      "balance": 9330000,
+      "creditLimit": 30000000
+     },
+     {
+      "customerId": "cus_halima",
+      "name": "Halima Kitchen",
+      "balance": 5320000,
+      "creditLimit": 25000000
+     }
+    ]
+   },
+   "suppliersToday": {
+    "asOf": "2026-12-12",
+    "totalOwed": 81600000,
+    "suppliers": [
+     {
+      "supplierId": "sup_lagos_grains",
+      "name": "Lagos Grains Ltd",
+      "balance": 81600000
+     }
+    ]
+   },
+   "stockNow": {
+    "products": [
+     {
+      "productId": "prd_rice",
+      "name": "Rice 50kg",
+      "unit": "bag",
+      "quantity": 8,
+      "reorderLevel": 6,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 54400000
+     },
+     {
+      "productId": "prd_beans",
+      "name": "Beans 50kg",
+      "unit": "bag",
+      "quantity": 7,
+      "reorderLevel": 4,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 58800000
+     },
+     {
+      "productId": "prd_garri",
+      "name": "Garri 10kg",
+      "unit": "bag",
+      "quantity": 5,
+      "reorderLevel": 10,
+      "low": true,
+      "lowAt": [
+       "Ikeja"
+      ],
+      "valueAtCost": 3850000
+     },
+     {
+      "productId": "prd_semo",
+      "name": "Semovita 10kg",
+      "unit": "bag",
+      "quantity": 9,
+      "reorderLevel": 8,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 9810000
+     },
+     {
+      "productId": "prd_oil",
+      "name": "Vegetable oil 5L",
+      "unit": "bottle",
+      "quantity": 31,
+      "reorderLevel": 12,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 39060000
+     },
+     {
+      "productId": "prd_tomato",
+      "name": "Tomato paste (carton of 50)",
+      "unit": "carton",
+      "quantity": 1,
+      "reorderLevel": 6,
+      "low": true,
+      "lowAt": [
+       "Ikeja"
+      ],
+      "valueAtCost": 1420000
+     },
+     {
+      "productId": "prd_noodles",
+      "name": "Noodles (carton of 40)",
+      "unit": "carton",
+      "quantity": 26,
+      "reorderLevel": 15,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 22360000
+     },
+     {
+      "productId": "prd_milk",
+      "name": "Milk 1L (carton of 12)",
+      "unit": "carton",
+      "quantity": 11,
+      "reorderLevel": 8,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 20790000
+     },
+     {
+      "productId": "prd_water",
+      "name": "Bottled water (pack of 12)",
+      "unit": "pack",
+      "quantity": 42,
+      "reorderLevel": 20,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 7980000
+     },
+     {
+      "productId": "prd_sugar",
+      "name": "Sugar 1kg",
+      "unit": "pack",
+      "quantity": 98,
+      "reorderLevel": 30,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 12250000
+     },
+     {
+      "productId": "prd_detergent",
+      "name": "Detergent 1kg",
+      "unit": "pack",
+      "quantity": 13,
+      "reorderLevel": 15,
+      "low": true,
+      "lowAt": [
+       "Ikeja"
+      ],
+      "valueAtCost": 3380000
+     },
+     {
+      "productId": "prd_toothpaste",
+      "name": "Toothpaste 140g",
+      "unit": "tube",
+      "quantity": 20,
+      "reorderLevel": 20,
+      "low": true,
+      "lowAt": [
+       "Ikeja"
+      ],
+      "valueAtCost": 2100000
+     }
+    ],
+    "lowCount": 4,
+    "low": [
+     "Garri 10kg",
+     "Tomato paste (carton of 50)",
+     "Detergent 1kg",
+     "Toothpaste 140g"
+    ],
+    "unitsInStock": 271,
+    "valueAtCost": 236200000
+   }
+  },
+  "br_lekki": {
+   "sales": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "salesCount": 3,
+     "grossSales": 43650000,
+     "voidedCount": 0,
+     "returnsCount": 0,
+     "returnsValue": 0,
+     "netSales": 43650000,
+     "paidAtSale": 43650000,
+     "onAccount": 0
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "salesCount": 56,
+     "grossSales": 480290000,
+     "voidedCount": 2,
+     "returnsCount": 2,
+     "returnsValue": 9630000,
+     "netSales": 470660000,
+     "paidAtSale": 425610000,
+     "onAccount": 54680000
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "salesCount": 112,
+     "grossSales": 1031300000,
+     "voidedCount": 0,
+     "returnsCount": 1,
+     "returnsValue": 7800000,
+     "netSales": 1023500000,
+     "paidAtSale": 980270000,
+     "onAccount": 51030000
+    }
+   },
+   "profitAndLoss": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "netSales": 43650000,
+     "costOfGoodsSold": 38235000,
+     "grossProfit": 5415000,
+     "stockWrittenOff": 0,
+     "expenses": 0,
+     "netProfit": 5415000
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "netSales": 470660000,
+     "costOfGoodsSold": 408755000,
+     "grossProfit": 61905000,
+     "stockWrittenOff": 1260000,
+     "expenses": 24900000,
+     "netProfit": 35745000
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "netSales": 1023500000,
+     "costOfGoodsSold": 890905000,
+     "grossProfit": 132595000,
+     "stockWrittenOff": 0,
+     "expenses": 57100000,
+     "netProfit": 75495000
+    }
+   },
+   "expenses": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "total": 0,
+     "byCategory": {}
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "total": 24900000,
+     "byCategory": {
+      "Rent": 20000000,
+      "Generator fuel": 4400000,
+      "Transport": 500000
+     }
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "total": 57100000,
+     "byCategory": {
+      "Salaries": 24000000,
+      "Rent": 20000000,
+      "Generator fuel": 9600000,
+      "Transport": 3500000
+     }
+    }
+   },
+   "moneyToday": {
+    "asOf": "2026-12-12",
+    "cashInTill": 8400000,
+    "cashAtBank": 377580000,
+    "total": 385980000,
+    "accounts": [
+     {
+      "accountId": "acc_lkk_till",
+      "name": "Lekki till",
+      "kind": "till",
+      "balance": 8400000
+     },
+     {
+      "accountId": "acc_lkk_bank",
+      "name": "Lekki bank account",
+      "kind": "bank",
+      "balance": 377580000
+     }
+    ]
+   },
+   "customersToday": {
+    "asOf": "2026-12-12",
+    "customersOwing": 4,
+    "totalOwed": 62710000,
+    "customers": [
+     {
+      "customerId": "cus_ngozi",
+      "name": "Mama Ngozi Provisions",
+      "balance": 32405000,
+      "creditLimit": 50000000
+     },
+     {
+      "customerId": "cus_emeka",
+      "name": "Emeka Mini Mart",
+      "balance": 15380000,
+      "creditLimit": 40000000
+     },
+     {
+      "customerId": "cus_halima",
+      "name": "Halima Kitchen",
+      "balance": 10725000,
+      "creditLimit": 25000000
+     },
+     {
+      "customerId": "cus_grace",
+      "name": "Grace Catering",
+      "balance": 4200000,
+      "creditLimit": 30000000
+     }
+    ]
+   },
+   "suppliersToday": {
+    "asOf": "2026-12-12",
+    "totalOwed": 0,
+    "suppliers": []
+   },
+   "stockNow": {
+    "products": [
+     {
+      "productId": "prd_rice",
+      "name": "Rice 50kg",
+      "unit": "bag",
+      "quantity": 4,
+      "reorderLevel": 6,
+      "low": true,
+      "lowAt": [
+       "Lekki"
+      ],
+      "valueAtCost": 27200000
+     },
+     {
+      "productId": "prd_beans",
+      "name": "Beans 50kg",
+      "unit": "bag",
+      "quantity": 8,
+      "reorderLevel": 4,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 67200000
+     },
+     {
+      "productId": "prd_garri",
+      "name": "Garri 10kg",
+      "unit": "bag",
+      "quantity": 20,
+      "reorderLevel": 10,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 15400000
+     },
+     {
+      "productId": "prd_semo",
+      "name": "Semovita 10kg",
+      "unit": "bag",
+      "quantity": 3,
+      "reorderLevel": 8,
+      "low": true,
+      "lowAt": [
+       "Lekki"
+      ],
+      "valueAtCost": 3270000
+     },
+     {
+      "productId": "prd_oil",
+      "name": "Vegetable oil 5L",
+      "unit": "bottle",
+      "quantity": 40,
+      "reorderLevel": 12,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 50400000
+     },
+     {
+      "productId": "prd_tomato",
+      "name": "Tomato paste (carton of 50)",
+      "unit": "carton",
+      "quantity": 13,
+      "reorderLevel": 6,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 18460000
+     },
+     {
+      "productId": "prd_noodles",
+      "name": "Noodles (carton of 40)",
+      "unit": "carton",
+      "quantity": 34,
+      "reorderLevel": 15,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 29240000
+     },
+     {
+      "productId": "prd_milk",
+      "name": "Milk 1L (carton of 12)",
+      "unit": "carton",
+      "quantity": 3,
+      "reorderLevel": 8,
+      "low": true,
+      "lowAt": [
+       "Lekki"
+      ],
+      "valueAtCost": 5670000
+     },
+     {
+      "productId": "prd_water",
+      "name": "Bottled water (pack of 12)",
+      "unit": "pack",
+      "quantity": 9,
+      "reorderLevel": 20,
+      "low": true,
+      "lowAt": [
+       "Lekki"
+      ],
+      "valueAtCost": 1710000
+     },
+     {
+      "productId": "prd_sugar",
+      "name": "Sugar 1kg",
+      "unit": "pack",
+      "quantity": 78,
+      "reorderLevel": 30,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 9750000
+     },
+     {
+      "productId": "prd_detergent",
+      "name": "Detergent 1kg",
+      "unit": "pack",
+      "quantity": 16,
+      "reorderLevel": 15,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 4160000
+     },
+     {
+      "productId": "prd_toothpaste",
+      "name": "Toothpaste 140g",
+      "unit": "tube",
+      "quantity": 16,
+      "reorderLevel": 20,
+      "low": true,
+      "lowAt": [
+       "Lekki"
+      ],
+      "valueAtCost": 1680000
+     }
+    ],
+    "lowCount": 5,
+    "low": [
+     "Rice 50kg",
+     "Semovita 10kg",
+     "Milk 1L (carton of 12)",
+     "Bottled water (pack of 12)",
+     "Toothpaste 140g"
+    ],
+    "unitsInStock": 244,
+    "valueAtCost": 234140000
+   }
+  }
+ },
+ "bola": {
+  "all": {
+   "sales": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "salesCount": 3,
+     "grossSales": 31500000,
+     "voidedCount": 0,
+     "returnsCount": 0,
+     "returnsValue": 0,
+     "netSales": 31500000,
+     "paidAtSale": 31500000,
+     "onAccount": 0
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "salesCount": 3,
+     "grossSales": 31500000,
+     "voidedCount": 0,
+     "returnsCount": 0,
+     "returnsValue": 0,
+     "netSales": 31500000,
+     "paidAtSale": 31500000,
+     "onAccount": 0
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "salesCount": 0,
+     "grossSales": 0,
+     "voidedCount": 0,
+     "returnsCount": 0,
+     "returnsValue": 0,
+     "netSales": 0,
+     "paidAtSale": 0,
+     "onAccount": 0
+    }
+   },
+   "profitAndLoss": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "netSales": 31500000,
+     "costOfGoodsSold": 27450000,
+     "grossProfit": 4050000,
+     "stockWrittenOff": 0,
+     "expenses": 0,
+     "netProfit": 4050000
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "netSales": 31500000,
+     "costOfGoodsSold": 27450000,
+     "grossProfit": 4050000,
+     "stockWrittenOff": 0,
+     "expenses": 0,
+     "netProfit": 4050000
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "netSales": 0,
+     "costOfGoodsSold": 0,
+     "grossProfit": 0,
+     "stockWrittenOff": 0,
+     "expenses": 0,
+     "netProfit": 0
+    }
+   },
+   "expenses": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "total": 0,
+     "byCategory": {}
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "total": 0,
+     "byCategory": {}
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "total": 0,
+     "byCategory": {}
+    }
+   },
+   "moneyToday": {
+    "asOf": "2026-12-12",
+    "cashInTill": 5000000,
+    "cashAtBank": 71500000,
+    "total": 76500000,
+    "accounts": [
+     {
+      "accountId": "acc_yba_till",
+      "name": "Yaba till",
+      "kind": "till",
+      "balance": 5000000
+     },
+     {
+      "accountId": "acc_yba_bank",
+      "name": "Yaba bank account",
+      "kind": "bank",
+      "balance": 71500000
+     }
+    ]
+   },
+   "customersToday": {
+    "asOf": "2026-12-12",
+    "customersOwing": 0,
+    "totalOwed": 0,
+    "customers": []
+   },
+   "suppliersToday": {
+    "asOf": "2026-12-12",
+    "totalOwed": 0,
+    "suppliers": []
+   },
+   "stockNow": {
+    "products": [
+     {
+      "productId": "prd_bola_rice",
+      "name": "Rice 50kg",
+      "unit": "bag",
+      "quantity": 9,
+      "reorderLevel": 3,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 63000000
+     },
+     {
+      "productId": "prd_bola_oil",
+      "name": "Vegetable oil 5L",
+      "unit": "bottle",
+      "quantity": 15,
+      "reorderLevel": 5,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 19350000
+     }
+    ],
+    "lowCount": 0,
+    "low": [],
+    "unitsInStock": 24,
+    "valueAtCost": 82350000
+   }
+  },
+  "br_yaba": {
+   "sales": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "salesCount": 3,
+     "grossSales": 31500000,
+     "voidedCount": 0,
+     "returnsCount": 0,
+     "returnsValue": 0,
+     "netSales": 31500000,
+     "paidAtSale": 31500000,
+     "onAccount": 0
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "salesCount": 3,
+     "grossSales": 31500000,
+     "voidedCount": 0,
+     "returnsCount": 0,
+     "returnsValue": 0,
+     "netSales": 31500000,
+     "paidAtSale": 31500000,
+     "onAccount": 0
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "salesCount": 0,
+     "grossSales": 0,
+     "voidedCount": 0,
+     "returnsCount": 0,
+     "returnsValue": 0,
+     "netSales": 0,
+     "paidAtSale": 0,
+     "onAccount": 0
+    }
+   },
+   "profitAndLoss": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "netSales": 31500000,
+     "costOfGoodsSold": 27450000,
+     "grossProfit": 4050000,
+     "stockWrittenOff": 0,
+     "expenses": 0,
+     "netProfit": 4050000
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "netSales": 31500000,
+     "costOfGoodsSold": 27450000,
+     "grossProfit": 4050000,
+     "stockWrittenOff": 0,
+     "expenses": 0,
+     "netProfit": 4050000
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "netSales": 0,
+     "costOfGoodsSold": 0,
+     "grossProfit": 0,
+     "stockWrittenOff": 0,
+     "expenses": 0,
+     "netProfit": 0
+    }
+   },
+   "expenses": {
+    "today": {
+     "from": "2026-12-12",
+     "to": "2026-12-12",
+     "total": 0,
+     "byCategory": {}
+    },
+    "thisMonth": {
+     "from": "2026-12-01",
+     "to": "2026-12-12",
+     "total": 0,
+     "byCategory": {}
+    },
+    "lastMonth": {
+     "from": "2026-11-01",
+     "to": "2026-11-30",
+     "total": 0,
+     "byCategory": {}
+    }
+   },
+   "moneyToday": {
+    "asOf": "2026-12-12",
+    "cashInTill": 5000000,
+    "cashAtBank": 71500000,
+    "total": 76500000,
+    "accounts": [
+     {
+      "accountId": "acc_yba_till",
+      "name": "Yaba till",
+      "kind": "till",
+      "balance": 5000000
+     },
+     {
+      "accountId": "acc_yba_bank",
+      "name": "Yaba bank account",
+      "kind": "bank",
+      "balance": 71500000
+     }
+    ]
+   },
+   "customersToday": {
+    "asOf": "2026-12-12",
+    "customersOwing": 0,
+    "totalOwed": 0,
+    "customers": []
+   },
+   "suppliersToday": {
+    "asOf": "2026-12-12",
+    "totalOwed": 0,
+    "suppliers": []
+   },
+   "stockNow": {
+    "products": [
+     {
+      "productId": "prd_bola_rice",
+      "name": "Rice 50kg",
+      "unit": "bag",
+      "quantity": 9,
+      "reorderLevel": 3,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 63000000
+     },
+     {
+      "productId": "prd_bola_oil",
+      "name": "Vegetable oil 5L",
+      "unit": "bottle",
+      "quantity": 15,
+      "reorderLevel": 5,
+      "low": false,
+      "lowAt": [],
+      "valueAtCost": 19350000
+     }
+    ],
+    "lowCount": 0,
+    "low": [],
+    "unitsInStock": 24,
+    "valueAtCost": 82350000
+   }
+  }
+ }
+}

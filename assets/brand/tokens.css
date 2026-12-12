@@ -1,0 +1,82 @@
+/* assets/brand/tokens.css: the Hey Iva tokens (ivahi Design System v1.0, dark).
+   THE ONE SOURCE OF EVERY STYLE. Import it once, after Tailwind, in src/app/globals.css:
+
+     @import "tailwindcss";
+     @import "../../assets/brand/tokens.css";
+
+   Tailwind 4 generates the classes from @theme below (bg-canvas, text-secondary, border-line, rounded-lg,
+   h-control-md, shadow-raised, text-title, font-display ...). Tailwind's own palette, type scale, radii and shadows
+   are switched off (the "initial" lines), so a class like bg-blue-500 or text-2xl simply does not exist.
+   The only other file with colour values is assets/orb/palette.ts (SVG filters need literal colours). */
+
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+
+  /* Surfaces, darkest to lightest */
+  --color-canvas: #0B1220;          /* the page (neutral950) */
+  --color-surface: #141C2C;         /* cards, the chat bar (neutral900) */
+  --color-raised: #222B3D;          /* Iva's messages, chips, hover (neutral800) */
+  --color-line: #364055;            /* borders and dividers (neutral700) */
+
+  /* Text */
+  --color-primary: #FAFBFC;         /* main text (neutral25) */
+  --color-secondary: #B6C0CD;       /* supporting text (neutral300) */
+  --color-tertiary: #8A96A8;        /* hints, timestamps, placeholders (neutral400) */
+
+  /* Brand */
+  --color-brand: #0168FF;           /* the person's messages, the send button, focus rings (blue500) */
+  --color-brand-hover: #0B4FD6;     /* blue600 */
+  --color-brand-soft: #8DBBFF;      /* links and highlights on dark (blue300) */
+  --color-brand-deep: #0C205D;      /* source chips' fill (blue950) */
+  --color-accent: #2931D4;          /* indigo500, the orb and brand moments only */
+  --color-warm: #F59E0B;            /* amber500, decoration only, never a status */
+  --color-on-brand: #FFFFFF;        /* text on brand */
+
+  /* Status */
+  --color-success: #16A34A;         /* "Recorded" */
+  --color-danger: #EF4444;          /* destructive only; Iva's notices are calm, not red */
+
+  /* Type: Geist for display, Inter for everything else, JetBrains Mono for figures in tables */
+  --font-display: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --text-display: 2.25rem;  --text-display--line-height: 2.75rem; --text-display--font-weight: 600; --text-display--letter-spacing: -0.02em;
+  --text-title: 1.25rem;    --text-title--line-height: 1.75rem;   --text-title--font-weight: 600;
+  --text-body: 1rem;        --text-body--line-height: 1.5rem;
+  --text-small: 0.875rem;   --text-small--line-height: 1.25rem;
+  --text-caption: 0.75rem;  --text-caption--line-height: 1rem;    --text-caption--letter-spacing: 0.02em;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Control heights: h-control-sm / -md / -lg */
+  --spacing-control-sm: 32px;
+  --spacing-control-md: 44px;
+  --spacing-control-lg: 56px;
+
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25);
+  --shadow-focus: 0 0 0 3px rgb(1 104 255 / 0.45);
+
+  /* Motion */
+  --ease-liquid: cubic-bezier(0.65, 0, 0.35, 1);
+  --animate-rise: rise 240ms var(--ease-liquid) both;
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  --animate-caret: caret 1s steps(1) infinite;
+  @keyframes caret { 50% { opacity: 0; } }
+}
+
+@layer base {
+  html { color-scheme: dark; }
+  body { background: var(--color-canvas); color: var(--color-primary); font-family: var(--font-sans); }
+  :focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; } }
+}

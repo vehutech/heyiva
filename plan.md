@@ -18,7 +18,7 @@
 ## Milestone 1: Session and scope
 
 - [x] Implement signed session cookies and the session API routes per feature 01
-- [ ] Implement resolveScope and permissions with the exact refusal texts
+- [x] Implement resolveScope and permissions with the exact refusal texts
 - [ ] Build the sign-in page and the header with Working in
 
 ## Milestone 1: Iva

@@ -23,10 +23,19 @@ function silentWav(): Buffer {
   return wav;
 }
 
+/** The body /api/speak accepts, checked as strictly as the server's Zod schema: exactly text and signature. */
+const OWN_ANSWERS = { status: 400, json: { error: "Iva only reads out her own answers." } };
+const speakBodyOk = (body: unknown) =>
+  typeof body === "object" && body !== null && JSON.stringify(Object.keys(body).sort()) === '["signature","text"]';
+
 test.beforeEach(async ({ page }) => {
   // Never reach Gemini from a test: by default Iva's voice answers as if no key were set.
   await page.route("**/api/speak", (route) =>
-    route.fulfill({ status: 503, json: { error: "Iva's voice is not connected yet: the server has no GEMINI_API_KEY. Add it and restart." } }),
+    route.fulfill(
+      speakBodyOk(route.request().postDataJSON())
+        ? { status: 503, json: { error: "Iva's voice is not connected yet: the server has no GEMINI_API_KEY. Add it and restart." } }
+        : OWN_ANSWERS,
+    ),
   );
 });
 
@@ -98,7 +107,9 @@ test("Bola sees no branch anywhere and no Working in", async ({ page }) => {
 test("voice first: speak a question, hear the answer, turn the voice off", async ({ page }) => {
   const spoken: string[] = [];
   await page.route("**/api/speak", async (route) => {
-    spoken.push((route.request().postDataJSON() as { text: string }).text);
+    const body = route.request().postDataJSON() as { text: string };
+    if (!speakBodyOk(body)) return route.fulfill(OWN_ANSWERS);
+    spoken.push(body.text);
     await route.fulfill({ status: 200, contentType: "audio/wav", body: silentWav() });
   });
   await page.addInitScript(() => {

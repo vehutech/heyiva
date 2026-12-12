@@ -42,7 +42,8 @@ export function useVoice() {
         const res = await fetch("/api/speak", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify(speech),
+          // Exactly { text, signature }: the server rejects any other key, and the speech event also carries `type`.
+          body: JSON.stringify({ text: speech.text, signature: speech.signature }),
           signal: controller.signal,
         });
         if (!res.ok) {

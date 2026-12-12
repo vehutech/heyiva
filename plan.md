@@ -55,4 +55,4 @@
 
 - [x] Implement prepare_stock_in, the draft store and the confirm and discard route per feature 04
 - [x] Build the DraftCard and extend the conversation and browser tests for drafts
-- [ ] Run acceptance D1 to D6 with a real key
+- [x] Run acceptance D1 to D6 with a real key

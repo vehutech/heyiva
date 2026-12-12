@@ -22,6 +22,7 @@
     "@fontsource-variable/geist": "5.3.1",
     "@fontsource-variable/inter": "5.3.1",
     "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@neondatabase/serverless": "1.2.2",
     "lucide-react": "0.400.0",
     "next": "16.1.6",
     "react": "18.3.1",
@@ -30,6 +31,7 @@
     "zod": "3.25.76"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.20.7",

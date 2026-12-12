@@ -1,12 +1,14 @@
 # Testing
 
-Tests are how this build proves itself. They run with no network and no API key.
+Tests are how this build proves itself. They run with no network and no API key: the database is PGlite (real
+Postgres in-process) built from `db/schema.sql` and loaded from `data/seed.json` by the same loader as production
+(decision 0009). Vitest loads it once per test file (`tests/setup.ts`).
 
 | Command | What it runs |
 |---|---|
 | `pnpm test` | Vitest: `tests/services.test.ts`, `tests/tools.test.ts`, `tests/conversation.test.ts` |
 | `pnpm exec playwright install chromium` | once per machine, before the first `pnpm test:e2e` |
-| `pnpm test:e2e` | Playwright: `tests/e2e/hey-iva.spec.ts` against `pnpm build && pnpm start` with `IVA_MODEL=scripted`, `SESSION_SECRET` set to a fixed 32+ character test value, port 3100 |
+| `pnpm test:e2e` | Playwright: `tests/e2e/hey-iva.spec.ts` against `pnpm build && pnpm start` with `IVA_MODEL=scripted`, `SESSION_SECRET` set to a fixed 32+ character test value, `DATABASE_URL=pglite`, port 3100 |
 | `pnpm typecheck` | `tsc --noEmit` |
 | `pnpm lint` | `eslint .` with the `eslint-config-next` flat config (Next 16 has no `next lint`) |
 | `pnpm check` | typecheck, lint, test, in that order |

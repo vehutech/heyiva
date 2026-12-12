@@ -15,8 +15,9 @@ Hey Iva is **voice first**. A person presses the mic and asks in plain words; Iv
 natural voice, and the same answer appears on screen with where each figure came from. Typing is always there as
 well. Iva answers from the business's own records, exactly, and never changes anything unless the person confirms.
 
-This repository builds Hey Iva as a standalone web app over a synthetic demo business (`domain/seed.md`). It does
-not connect to ivahi itself.
+This repository builds Hey Iva as a standalone web app modelling a real ivahi deployment: an agentic, voice-first
+layer over a business's books kept in a Postgres database (Neon), deployed on Vercel. The business in it is
+synthetic (`domain/seed.md`), loaded into the database from `data/seed.json`. It does not connect to ivahi itself.
 
 ## Users
 

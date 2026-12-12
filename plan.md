@@ -37,12 +37,19 @@
 - [x] Add the mic button, speech recognition and Iva's voice (on by default, header toggle) per feature 05
 - [x] Write tests/e2e/hey-iva.spec.ts with the scripted model and make it pass
 
+## Milestone 1: Records in Neon Postgres (decision 0009)
+
+- [ ] Add db/schema.sql, the database client (Neon or PGlite), the loader and tools/load-seed.ts with verified counts
+- [ ] Read facts, users and branches from Postgres in store.ts (one query per call) and make services, tools and the loop async
+- [ ] Write the audit log to Postgres and run every test (Vitest and Playwright) against PGlite
+- [ ] Create the Neon database, run pnpm db:load, and verify the rows by query
+
 ## Milestone 1: Ship
 
 - [x] Run pnpm check and pnpm build and fix everything they report
 - [ ] Ask the acceptance questions A, C, T and B with a real key and compare every figure
 - [ ] Check voice V1 to V5 by hand in Chrome with a real GEMINI_API_KEY
-- [ ] Deploy to Vercel with ANTHROPIC_API_KEY, GEMINI_API_KEY and SESSION_SECRET set
+- [ ] Deploy to Vercel from GitHub with DATABASE_URL, ANTHROPIC_API_KEY, GEMINI_API_KEY and SESSION_SECRET set
 
 ## Milestone 2: Drafts
 

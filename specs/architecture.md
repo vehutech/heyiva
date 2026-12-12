@@ -12,17 +12,20 @@ Decisions behind each choice are in `docs/decisions/`. Do not change a decision 
 | Fonts | `@fontsource-variable/geist`, `/inter`, `/jetbrains-mono` (5.x) |
 | Icons | `lucide-react` 0.400.0 |
 | Validation | Zod 3.25.76 |
+| Database | Neon Postgres through `@neondatabase/serverless` 1.2.2 (HTTP, plain SQL); tests use `@electric-sql/pglite` 0.6.3 (decision 0009) |
 | Model | `@anthropic-ai/sdk` 0.133.0, model `claude-opus-5-5` (decision 0003) |
 | Voice | Listening: the browser's `SpeechRecognition`. Speaking: Gemini TTS `gemini-3.8-flash-tts` over REST with `fetch` (no SDK), voice `Sulafat` (decision 0008) |
 | Tests | Vitest 5.1.2 (unit, service, tool, conversation); `@playwright/test` 1.65.2 (browser) |
 | Deploy | Vercel |
 
-No database, no ORM, no auth library, no state library, no component library: decisions 0002 and 0005.
+No ORM, no auth library, no state library, no component library: decisions 0005 and 0009.
 
 ## Layout
 
 ```
-data/seed.json                    the demo world (read-only, given)
+data/seed.json                    the demo world (read-only, given): loaded into Postgres once, and the answer key's source
+db/schema.sql                     the tables, idempotent (decision 0009)
+tools/load-seed.ts                applies db/schema.sql and loads data/seed.json into DATABASE_URL, then verifies counts
 src/
   app/
     layout.tsx  globals.css       fonts, tokens, Tailwind
@@ -38,8 +41,10 @@ src/
     chat/                         Thread, Message, ChatBar, Sources, DraftCard (milestone 2), Examples, WorkingIn
     ui/                           Button, Chip, Card (styled only from tokens)
   server/                         server-only code; never imported by a client component
-    data/types.ts                 the types of seed.json
-    data/store.ts                 loads seed.json once; facts per business; confirmed drafts appended in memory
+    data/types.ts                 the types of seed.json (and of the Facts read from Postgres)
+    data/db.ts                    the one database client: Neon over HTTP, or PGlite for tests (DATABASE_URL=pglite)
+    data/load.ts                  applies the schema and loads a seed into a database (used by tools/load-seed.ts and tests)
+    data/store.ts                 one query per call: a business's facts, shaped as Facts; users and branches for sign-in
     session.ts                    signed cookie ⇄ person; resolve the person's business and branches
     scope.ts                      requested branch → branch ids, or the refusal text
     services/                     one file per report: sales, profit, money, customers, suppliers, stock, expenses
@@ -49,8 +54,8 @@ src/
     iva/events.ts                 re-exports the event types from src/lib/events.ts
     iva/scripted.ts               the scripted model for tests (decision 0007)
     iva/speech.ts                 spokenText(answer), signing it, and the Gemini TTS call (feature 05)
-    drafts.ts                     prepare, confirm, discard (in memory)
-    audit.ts                      audit entries (in memory + one JSON line to the server log)
+    drafts.ts                     prepare, confirm, discard (in Postgres)
+    audit.ts                      audit entries (the audit_log table + one JSON line to the server log)
   lib/
     money.ts                      kobo → "₦1,248,500" (the one formatter)
     dates.ts                      DEMO_TODAY and the periods; holds SEED_DEMO_TODAY = "2026-12-12" as a literal
@@ -111,6 +116,7 @@ type IvaEvent =
 | `ANTHROPIC_API_KEY` | for live answers | The Claude API key. Missing: the stream sends `notice` `Iva is not connected yet: the server has no ANTHROPIC_API_KEY. Add it and restart.` |
 | `SESSION_SECRET` | always | At least 32 characters; signs the session cookie. Missing or short: the server refuses to start a session with `SESSION_SECRET must be set to at least 32 characters.` |
 | `DEMO_TODAY` | no | The business date. Defaults to `seed.meta.demoToday` (`2026-12-12`). |
+| `DATABASE_URL` | always | The Neon connection string (Vercel's Neon integration sets it). `pglite` runs an in-memory database loaded from the seed (browser tests). Missing: pages and routes answer `The records are not connected: the server has no DATABASE_URL. Add it and restart.` |
 | `IVA_MODEL` | no | `claude` (default) or `scripted` (tests and offline runs; the screen then shows a "Scripted test mode" chip). |
 | `GEMINI_API_KEY` | for Iva's voice | The Gemini API key (Google AI Studio). Missing: answers still stream and show; `/api/speak` answers 503 with `Iva's voice is not connected yet: the server has no GEMINI_API_KEY. Add it and restart.` |
 | `IVA_VOICE` | no | The Gemini prebuilt voice. Default `Sulafat` (warm). Others worth trying: `Achernar` (soft), `Vindemiatrix` (gentle). |
@@ -119,6 +125,8 @@ type IvaEvent =
 
 ## Deploy
 
-Vercel, framework preset Next.js, Node 22. Set `ANTHROPIC_API_KEY`, `GEMINI_API_KEY` and `SESSION_SECRET` in the project's environment
-variables. Confirmed drafts live in the memory of one server instance (decision 0002): on Vercel they can disappear
-between requests, which the draft card says ("Demo: confirmed stock is kept until the server restarts").
+Vercel, framework preset Next.js, Node 22, connected to the GitHub repository: a push to `main` deploys (never the
+Vercel CLI). Add Neon from Vercel's Storage tab (it sets `DATABASE_URL`), and set `ANTHROPIC_API_KEY`,
+`GEMINI_API_KEY` and `SESSION_SECRET`. Before the first push that needs the database: `pnpm db:load` against that
+`DATABASE_URL` (schema, seed, verified counts). Environment variables are read at build time: after changing one,
+redeploy.

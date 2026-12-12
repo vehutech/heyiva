@@ -12,7 +12,7 @@ person's Confirm records it, and only if they are still allowed to.
    candidates or `notFound` and no draft is made) → supplier (named, matched by the same word rule against the
    business's suppliers; or the usual supplier at that branch; no usual supplier and none named: the tool returns
    `{ "question": "Which supplier delivered it?", "suppliers": [...] }`).
-2. `server/drafts.ts` stores the draft in memory: `{ id: "drf_" + random, businessId, branchId, createdBy,
+2. `server/drafts.ts` stores the draft in the `drafts` table: `{ id: "drf_" + random, businessId, branchId, createdBy,
    createdAt, supplierId, lines: [{ productId, quantity, unitCost }], status: "pending" }`, valid for 30 minutes.
 3. The tool result is `{ report: "Stock-in draft", covers: "<branch>, <today>", draftId, supplier, lines:
    [{ product, unit, quantity, unitCost: Money, lineTotal: Money, stockNow: number, stockAfter: number }],
@@ -21,10 +21,10 @@ person's Confirm records it, and only if they are still allowed to.
 4. Iva's text says it prepared a draft and that nothing changes until they confirm.
 5. The browser shows a **DraftCard**: title "Stock in: <branch>", supplier, a row per line (product, quantity and
    unit, cost), total, "Stock after", "Owed to <supplier> after", and two buttons: **Confirm** and **Discard**. A
-   footnote: "Demo: confirmed stock is kept until the server restarts."
+   footnote: "Demo business: every figure here is made up."
 6. Confirm posts `{ action: "confirm" }` to `/api/drafts/<id>`. The server, in order: session → draft exists, is
    pending, belongs to the session's business, not expired → the person **still** has `drafts.stock_in` and the
-   branch → appends a purchase fact `{ id: "pur_d" + n, businessId, branchId, supplierId, at: now in Lagos time
+   branch → inserts a purchase fact (with its lines, in one transaction with the status change) `{ id: "pur_d" + n, businessId, branchId, supplierId, at: now in Lagos time
    (date = today), lines, payment: null }` → status `confirmed`, audit entry. Answer `200 { status: "confirmed",
    stockAfter, owedToSupplierAfter }`.
 7. Discard: status `discarded`, audit entry, nothing else.

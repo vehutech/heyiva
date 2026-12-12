@@ -51,7 +51,8 @@ prove the build matches it. Hey Iva is the case study from the talk *Spec-Driven
 ├── data/
 │   └── seed.json              the demo businesses (generated, never edited)
 ├── tools/
-│   └── generate-seed.ts       builds seed.json and the answer key (people run it, the agent never does)
+│   ├── generate-seed.ts       builds seed.json and the answer key (people run it, the agent never does)
+│   └── load-seed.ts           loads seed.json into the Neon Postgres database (pnpm db:load)
 ├── assets/
 │   ├── brand/                 tokens.css and the ivahi logos
 │   └── orb/                   the Hey Iva orb (React components)
@@ -223,7 +224,7 @@ world, a person changes `tools/generate-seed.ts`, runs `pnpm seed`, and commits 
 | [`domain/ontology.md`](domain/ontology.md) | What sales, revenue, gross profit, net profit and cash collected each mean, and why they are never merged |
 | [`domain/permissions.md`](domain/permissions.md) | Who sees what, and the exact words of every refusal |
 | [`specs/features/`](specs/features/) | The contract for each feature, down to the tool schemas and the UI copy |
-| [`docs/decisions/`](docs/decisions/) | Why: the stack, a file instead of a database, the model, cost, sign-in, the fixed date, the scripted model |
+| [`docs/decisions/`](docs/decisions/) | Why: the stack, Neon Postgres for the records, the model, cost, sign-in, the fixed date, the scripted model |
 
 When two files disagree, the agent says which two and what it proposes (`AGENTS.md`). A rule that turns out wrong is
 fixed in the file, so the next build gets it right.

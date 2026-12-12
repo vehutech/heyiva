@@ -39,7 +39,7 @@
 
 ## Milestone 1: Ship
 
-- [ ] Run pnpm check and pnpm build and fix everything they report
+- [x] Run pnpm check and pnpm build and fix everything they report
 - [ ] Ask the acceptance questions A, C, T and B with a real key and compare every figure
 - [ ] Check voice V1 to V5 by hand in Chrome with a real GEMINI_API_KEY
 - [ ] Deploy to Vercel with ANTHROPIC_API_KEY, GEMINI_API_KEY and SESSION_SECRET set

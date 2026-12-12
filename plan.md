@@ -26,7 +26,7 @@
 - [x] Define the tools, Zod inputs and runTool per feature 03
 - [x] Write tests/tools.test.ts for every refusal and isolation case
 - [x] Add the system prompt, context turn and plain-language errors per feature 02
-- [ ] Implement the streaming tool loop in src/server/iva/run.ts and the NDJSON route
+- [x] Implement the streaming tool loop in src/server/iva/run.ts and the NDJSON route
 - [ ] Implement the scripted client and tests/conversation.test.ts per specs/testing.md
 - [ ] Implement spokenText, the signed speech event and /api/speak with Gemini TTS, with tests/speech.test.ts, per feature 05
 

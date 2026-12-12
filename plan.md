@@ -11,7 +11,7 @@
 
 - [x] Implement services for sales and profit and loss per domain/accounting.md
 - [x] Implement services for money position, supplier balances and customer balances
-- [ ] Implement services for stock levels with per-branch low and product matching from domain/inventory.md
+- [x] Implement services for stock levels with per-branch low and product matching from domain/inventory.md
 - [ ] Implement services for expenses and the expense comparison
 - [ ] Write tests/services.test.ts looping over specs/expected-answers.json and make every case pass
 

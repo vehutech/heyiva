@@ -7,6 +7,7 @@ import { customerBalances } from "@/server/services/customers";
 import { moneyPosition } from "@/server/services/money";
 import { profitAndLoss } from "@/server/services/profit";
 import { salesSummary } from "@/server/services/sales";
+import { matchProducts, stockLevels } from "@/server/services/stock";
 import { supplierBalances } from "@/server/services/suppliers";
 
 // Every case comes from looping over the answer key, so nothing is missed (specs/testing.md).
@@ -52,6 +53,7 @@ describe.each(cases)("$name as of today", ({ scope, answers }) => {
   it("money position", () => expect(moneyPosition(scope, expected.demoToday)).toEqual(answers.moneyToday));
   it("customer balances", () => expect(customerBalances(scope, expected.demoToday)).toEqual(answers.customersToday));
   it("supplier balances", () => expect(supplierBalances(scope, expected.demoToday)).toEqual(answers.suppliersToday));
+  it("stock now", () => expect(stockLevels(scope, expected.demoToday)).toEqual(answers.stockNow));
 });
 
 describe("All branches is the sum of the branches", () => {
@@ -77,5 +79,32 @@ describe("All branches is the sum of the branches", () => {
     for (const f of ["cashInTill", "cashAtBank", "total"] as const) expect(m[f]).toBe(total((s) => moneyPosition(s, day)[f]));
     expect(customerBalances(all, day).totalOwed).toBe(total((s) => customerBalances(s, day).totalOwed));
     expect(supplierBalances(all, day).totalOwed).toBe(total((s) => supplierBalances(s, day).totalOwed));
+    const st = stockLevels(all, day);
+    expect(st.unitsInStock).toBe(total((s) => stockLevels(s, day).unitsInStock));
+    expect(st.valueAtCost).toBe(total((s) => stockLevels(s, day).valueAtCost));
+    for (const row of st.products) expect(row.byBranch!.map((b) => b.quantity).reduce((a, b) => a + b, 0)).toBe(row.quantity);
   });
+});
+
+describe("matchProducts (domain/inventory.md)", () => {
+  const products = factsFor("biz_adaeze").products;
+  const names = (q: string) => {
+    const m = matchProducts(q, products);
+    return m.kind === "one" ? [m.product.name] : m.kind === "several" ? m.products.map((p) => p.name) : m;
+  };
+  it.each([
+    ["paste", ["Tomato paste (carton of 50)"]],
+    ["cartons of milk", ["Milk 1L (carton of 12)"]],
+    ["milk", ["Milk 1L (carton of 12)"]],
+    ["rice", ["Rice 50kg"]],
+    ["the 50kg rice", ["Rice 50kg"]],
+    ["Toothpaste", ["Toothpaste 140g"]],
+    ["1kg", ["Sugar 1kg", "Detergent 1kg"]],
+  ])("%s", (q, want) => expect(names(q)).toEqual(want));
+
+  it("no words left after dropping is not found, with every category", () =>
+    expect(matchProducts("the cartons", products)).toEqual({ kind: "none", categories: ["Grains", "Cooking", "Drinks", "Household"] }));
+
+  it("not found lists categories of products sharing a word", () =>
+    expect(matchProducts("rice flour", products)).toEqual({ kind: "none", categories: ["Grains"] }));
 });
